@@ -1,0 +1,71 @@
+# 주기율표 탐구 (Periodic Table Explorer)
+
+118개 원소를 둘러보고, 전자 껍질 애니메이션과 퀴즈로 익히는 인터랙티브 주기율표입니다.
+서버·API·외부 라이브러리 없이 브라우저에서만 동작하는 정적 웹 앱입니다.
+
+## 기능
+
+- **주기율표**: 18열 표, 란타넘족·악티넘족 별도 행, 분류별 색상과 텍스트 범례
+- **원소 카드 목록**: 작은 화면에서 검색과 함께 쓰는 카드 보기
+- **원소 상세**: 한국어/영문 이름, 질량, 분류, 족·주기, 상온 상태, 전자 배치, 껍질별 전자 수(Bohr 모델), 발견 정보, 주요 용도
+- **검색**: 한국어 이름, 영문 이름, 기호, 원자번호
+- **퀴즈**: `기호 → 이름`(객관식), `원소 찾기`(주기율표 클릭), 10문제 세트, 점수·콤보
+- **저장**: 탐구한 원소, 퀴즈 최고 점수와 플레이 횟수를 브라우저에 저장
+
+## 실행
+
+Python 3가 필요합니다(정적 파일 서버).
+
+```bash
+npm run serve
+# 브라우저에서 http://localhost:8000 열기
+```
+
+`index.html`을 `file://`로 직접 열면 ES Modules가 동작하지 않으므로 반드시 로컬 서버를 사용합니다.
+
+## 테스트
+
+Node.js 20 이상이 필요합니다. 의존성 설치(`npm install`)는 필요 없습니다.
+
+```bash
+npm test
+```
+
+| 테스트 파일 | 대상 |
+| --- | --- |
+| `tests/elements.test.js` | 원소 데이터 불변식·크기·색 대비 |
+| `tests/layout.test.js` | 주기율표 좌표와 키보드 이동 |
+| `tests/bohr.test.js` | Bohr SVG·전자 배치 표기 |
+| `tests/search.test.js` | 검색 정규화·랭킹 |
+| `tests/quiz.test.js` | 퀴즈 생성·채점 |
+| `tests/storage.test.js` | localStorage 저장·복구·폴백 |
+| `tests/smoke.test.js` | HTML 골격·모듈 로드 |
+
+## 파일 구조
+
+```text
+index.html            화면 골격
+styles.css            디자인 토큰과 모든 스타일
+data/elements.js      118개 원소 데이터, 분류 상수
+data/updates.js       업데이트 내역 모달 데이터
+js/app.js             부트스트랩·상태·화면 전환
+js/table.js           주기율표 좌표·표/카드/범례 렌더링
+js/detail.js          상세 패널·Bohr SVG
+js/search.js          검색 정규화·랭킹
+js/quiz.js            퀴즈 엔진
+js/storage.js         localStorage 저장소
+tests/                node:test 단위 테스트
+docs/                 구현 계획, 데이터 출처, QA 리포트, 업데이트 내역
+```
+
+## 데이터와 접근성
+
+- 원소 데이터의 출처·가공 원칙은 [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md)에 정리했습니다.
+- 키보드만으로 표 탐색, 상세 보기, 검색, 퀴즈 응답이 가능합니다.
+- `prefers-reduced-motion` 설정에서는 전자 껍질 회전과 버튼 펄스가 멈춥니다.
+- 분류는 색뿐 아니라 텍스트 라벨로도 표시합니다.
+- 자세한 점검 결과는 [`docs/QA_REPORT.md`](docs/QA_REPORT.md)를 참고하세요.
+
+## 브라우저 지원
+
+최신 Chrome, Edge, Firefox, Safari와 iOS Safari, Android Chrome을 대상으로 합니다.

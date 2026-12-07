@@ -1,0 +1,11 @@
+{
+  "name": "periodic-table-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "118개 원소를 탐구하고 전자 껍질 애니메이션과 퀴즈로 익히는 인터랙티브 주기율표",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "serve": "python3 -m http.server 8000"
+  }
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>주기율표 탐구</title>
+  <meta name="description" content="118개 원소를 탐구하고 전자 껍질 애니메이션과 퀴즈로 익히는 인터랙티브 주기율표" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-family='sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#explore-screen">본문으로 바로가기</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <h1 class="app-title">주기율표 탐구</h1>
+      <p class="app-subtitle">118개 원소를 둘러보고, 전자 껍질과 퀴즈로 익혀요</p>
+    </div>
+  </header>
+
+  <main id="explore-screen" class="screen" tabindex="-1">
+    <div class="shell">
+      <section class="toolbar" aria-label="탐구 도구">
+        <form id="search-form" class="search" role="search">
+          <label class="sr-only" for="search-input">원소 검색</label>
+          <input
+            id="search-input"
+            class="search__input"
+            type="search"
+            name="q"
+            placeholder="이름, 기호, 원자번호 검색"
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="search-results"
+            aria-autocomplete="list"
+          />
+          <div id="search-results" class="search-results" role="listbox" aria-label="검색 결과" hidden></div>
+        </form>
+        <button id="quiz-button" class="btn" type="button">퀴즈</button>
+        <p id="explore-progress" class="progress-text">탐구 0 / 118</p>
+      </section>
+
+      <section id="legend" class="legend" aria-label="원소 분류 범례"></section>
+
+      <div class="view-toggle" role="group" aria-label="보기 방식">
+        <button id="view-cards" class="view-toggle__button" type="button" aria-pressed="true">목록</button>
+        <button id="view-table" class="view-toggle__button" type="button" aria-pressed="false">표</button>
+      </div>
+
+      <div id="table-scroll" class="table-scroll">
+        <div id="periodic-table" class="periodic-table" role="grid" aria-label="주기율표"></div>
+      </div>
+
+      <div id="element-cards" class="element-cards"></div>
+
+      <aside id="detail-panel" class="detail-panel" aria-live="polite" hidden></aside>
+    </div>
+  </main>
+
+  <dialog id="detail-sheet" class="detail-sheet" aria-labelledby="detail-sheet-title">
+    <div class="detail-sheet__handle" aria-hidden="true"></div>
+    <div class="detail-sheet__header">
+      <h2 id="detail-sheet-title" class="sr-only">원소 상세</h2>
+      <button id="detail-sheet-close" class="btn btn--quiet" type="button">닫기</button>
+    </div>
+    <div id="detail-sheet-content" class="detail-sheet__content"></div>
+  </dialog>
+
+  <main id="quiz-screen" class="screen quiz-screen" hidden>
+    <div class="shell">
+      <div class="quiz">
+        <header class="quiz__bar">
+          <button id="quiz-exit" class="btn btn--quiet" type="button">나가기</button>
+          <div class="quiz__status">
+            <p id="quiz-progress-text" class="quiz__progress-text"></p>
+            <p id="quiz-score" class="quiz__score"></p>
+          </div>
+        </header>
+        <div
+          id="quiz-progress"
+          class="quiz__progress"
+          role="progressbar"
+          aria-label="퀴즈 진행률"
+          aria-valuemin="0"
+          aria-valuemax="10"
+          aria-valuenow="0"
+          hidden
+        >
+          <span id="quiz-progress-fill" class="quiz__progress-fill"></span>
+        </div>
+        <div id="quiz-content" class="quiz__content"></div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="quiz-exit-dialog" class="quiz-exit-dialog" aria-labelledby="quiz-exit-title">
+    <h2 id="quiz-exit-title" class="dialog-title">퀴즈를 그만둘까요?</h2>
+    <p>지금 나가면 이번 점수는 저장되지 않습니다.</p>
+    <div class="dialog-actions dialog-actions--split">
+      <button id="quiz-exit-cancel" class="btn" type="button">계속 풀기</button>
+      <button id="quiz-exit-confirm" class="btn btn--danger" type="button">나가기</button>
+    </div>
+  </dialog>
+
+  <footer class="app-footer">
+    <p class="app-footer__note">주기율표 탐구 · 서버 없이 동작하는 정적 웹 앱</p>
+    <button id="updates-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">업데이트 내역</button>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <dialog id="updates-dialog" class="updates-dialog" aria-labelledby="updates-title">
+    <h2 id="updates-title" class="dialog-title">업데이트 내역</h2>
+    <ol id="updates-list" class="updates-list"></ol>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn" type="submit">닫기</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
