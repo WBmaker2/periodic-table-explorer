@@ -6,10 +6,11 @@ export const DEFAULT_STATE = {
   favorites: [],
   explored: [],
   quiz: { highScore: 0, plays: 0 },
-  settings: { animation: true, view: 'table', category: 'all' }
+  settings: { animation: true, view: 'table', category: 'all', theme: 'system' }
 };
 
 const VIEWS = new Set(['table', 'cards']);
+const THEMES = new Set(['system', 'light', 'dark']);
 
 function defaultState() {
   return {
@@ -49,7 +50,8 @@ export function sanitizeState(raw) {
     settings: {
       animation: typeof settings.animation === 'boolean' ? settings.animation : base.settings.animation,
       view: VIEWS.has(settings.view) ? settings.view : base.settings.view,
-      category: typeof settings.category === 'string' && settings.category ? settings.category : base.settings.category
+      category: typeof settings.category === 'string' && settings.category ? settings.category : base.settings.category,
+      theme: THEMES.has(settings.theme) ? settings.theme : base.settings.theme
     }
   };
 }

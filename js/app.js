@@ -742,6 +742,36 @@ function setupQuiz({ store, closeDetail }) {
   });
 }
 
+function setupTheme({ store }) {
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const labels = { system: '시스템', light: '라이트', dark: '다크' };
+  const order = ['system', 'light', 'dark'];
+  let theme = store.getState().settings.theme;
+
+  const resolve = (value) => (value === 'system' ? (media.matches ? 'dark' : 'light') : value);
+
+  function apply({ persist = false } = {}) {
+    document.documentElement.dataset.theme = resolve(theme);
+    button.textContent = `테마: ${labels[theme]}`;
+    button.setAttribute('aria-label', `색상 테마 ${labels[theme]}. 누르면 다음 테마로 바뀝니다.`);
+    if (persist) store.update({ settings: { theme } });
+  }
+
+  button.addEventListener('click', () => {
+    theme = order[(order.indexOf(theme) + 1) % order.length];
+    apply({ persist: true });
+  });
+
+  media.addEventListener('change', () => {
+    if (theme === 'system') apply();
+  });
+
+  apply();
+}
+
 function setupReactions() {
   const button = document.getElementById('reactions-button');
   const dialog = document.getElementById('reactions-dialog');
@@ -974,6 +1004,7 @@ export function boot() {
 
   state.animate = !reducedMotionQuery.matches && saved.settings.animation;
 
+  setupTheme({ store });
   applyCategoryColors();
   renderLegend(document.getElementById('legend'));
 

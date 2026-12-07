@@ -615,7 +615,7 @@ export function createStore(storage = safeLocalStorage()) {
   "favorites": [6, 8, 26],
   "explored": [1, 2, 3, 4, 5, 6],
   "quiz": { "highScore": 120, "plays": 9 },
-  "settings": { "animation": true, "view": "table", "category": "all" }
+  "settings": { "animation": true, "view": "table", "category": "all", "theme": "system" }
 }
 ```
 
@@ -625,6 +625,7 @@ export function createStore(storage = safeLocalStorage()) {
 - `settings.animation`: Bohr 회전 토글. 기본값은 `true`지만 OS의 모션 감소 설정이 우선한다.
 - `settings.view`: 모바일 표/목록 선택 저장(선택 사항).
 - `settings.category`: 필터 기본값. MVP에서는 `"all"`로 두고 설계 Phase 3 필터에서 사용한다.
+- `settings.theme`: `system`(기본)·`light`·`dark`. `data-theme`로 적용하고 시스템 설정 변경을 따라간다.
 - 저장 시점: 상세 열기(explored), 애니메이션 토글, 퀴즈 종료(highScore/plays), 즐겨찾기 변경(설계 Phase 3).
 - 손상된 JSON, 잘못된 타입, 1~118 밖의 번호는 무시하고 기본값으로 복구한다.
 - `localStorage` 접근이나 저장이 실패하면 예외를 밖으로 던지지 않고 메모리 상태로 계속 동작한다.
@@ -1021,7 +1022,7 @@ M2 통과 후 아래 순서로 진행한다. 각 기능은 독립적으로 배�
 | 초중원소 분류 | 예측 분류(전이후/할로겐/비활성 기체) 사용 | "미확인"으로 표시하는 표기 선호 시 분류표 수정 |
 | 퀴즈 출제 범위 | 118개 전체 | 학습자가 초중원소 이름까지 외워야 하는지 확인 필요 |
 | 즐겨찾기 시점 | 설계 Phase 3 | MVP에 ★ 버튼이 필요하면 S3로 앞당김 |
-| 다크 모드 | MVP 제외 | 필요 시 M2 이후 별도 작업 |
+| 다크 모드 | 구현됨: system·light·dark (`data-theme`) | 색 조정이 필요하면 `styles.css`의 `[data-theme="dark"]` 토큰 수정 |
 | Git 사용 | 선택 | 프로젝트 버전 관리가 필요하면 S0에서 `git init` |
 
 이 항목들은 구현을 막지 않는다. 기본 가정으로 진행하고, 사용자 확인이 있으면 해당 단계 시작 전에 반영한다.

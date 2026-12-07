@@ -2,9 +2,13 @@
    디자인 토큰
    ============================================================ */
 :root {
+  color-scheme: light;
+
   /* 색 */
   --color-bg: #f6f7f9;
   --color-surface: #ffffff;
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-3: var(--color-surface-3);
   --color-text: #111827;
   --color-text-muted: #4b5563;
   --color-border: #e5e7eb;
@@ -13,7 +17,29 @@
   --color-accent: #b45309;
   --color-accent-soft: #fef3c7;
   --color-danger: #b91c1c;
+  --color-danger-solid: #b91c1c;
   --color-success: #15803d;
+  --color-selected-soft: var(--color-selected-soft);
+  --color-chip-strong: var(--color-chip-strong);
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-text: #14532d;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-text: #7f1d1d;
+  --color-on-solid: #ffffff;
+  --color-placeholder: #9ca3af;
+  --color-backdrop: rgba(17, 24, 39, 0.45);
+  --color-tooltip-bg: rgba(17, 24, 39, 0.92);
+  --color-tooltip-text: #ffffff;
+  --color-cell-text: #111827;
+  --color-cell-mark: #111827;
+  --color-cell-correct: #15803d;
+  --color-cell-wrong: #b91c1c;
+  --bohr-orbit: #d1d5db;
+  --bohr-electron: #1f2937;
+  --bohr-nucleus: #111827;
+  --bohr-nucleus-text: #ffffff;
 
   /* 간격 */
   --space-1: 4px;
@@ -44,6 +70,47 @@
   /* 레이아웃 */
   --shell-max: 1400px;
   --header-height: 64px;
+}
+
+/* 다크 테마: 시스템 설정 또는 사용자가 고른 테마를 data-theme로 적용한다. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0f1115;
+  --color-surface: #161a20;
+  --color-surface-2: #1f242b;
+  --color-surface-3: #1a1f26;
+  --color-text: #e8eaed;
+  --color-text-muted: #9aa1ab;
+  --color-border: #2a3038;
+  --color-border-strong: #3a424d;
+  --color-focus: #60a5fa;
+  --color-accent: #fbbf24;
+  --color-accent-soft: #3a2e12;
+  --color-danger: #f87171;
+  --color-danger-solid: #b91c1c;
+  --color-success: #4ade80;
+  --color-selected-soft: #1e293b;
+  --color-chip-strong: #334155;
+  --color-success-bg: #0f2418;
+  --color-success-border: #1d4d33;
+  --color-success-text: #bbf7d0;
+  --color-danger-bg: #2a1214;
+  --color-danger-border: #5b2025;
+  --color-danger-text: #fecaca;
+  --color-on-solid: #ffffff;
+  --color-placeholder: #6b7280;
+  --color-backdrop: rgba(0, 0, 0, 0.6);
+  --color-tooltip-bg: rgba(232, 234, 237, 0.95);
+  --color-tooltip-text: #111827;
+  --color-cell-text: #111827;
+  --color-cell-mark: #111827;
+  --bohr-orbit: #3f4854;
+  --bohr-electron: #e5e7eb;
+  --bohr-nucleus: #e5e7eb;
+  --bohr-nucleus-text: #111827;
+  --shadow-panel: 0 -8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
 /* ============================================================
@@ -163,9 +230,22 @@ svg {
 }
 
 .app-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
   max-width: var(--shell-max);
   margin: 0 auto;
   padding: var(--space-3) var(--space-4);
+}
+
+.app-header__titles {
+  min-width: 0;
+}
+
+.theme-toggle {
+  flex: none;
 }
 
 .app-title {
@@ -225,7 +305,7 @@ svg {
 }
 
 .btn:hover {
-  background: #f3f4f6;
+  background: var(--color-surface-2);
 }
 
 .btn--quiet {
@@ -237,7 +317,7 @@ svg {
 }
 
 .btn--quiet:hover {
-  background: #f3f4f6;
+  background: var(--color-surface-2);
 }
 
 /* 다음 단계 안내용 펄스 (화면당 주 행동 1개) */
@@ -306,11 +386,11 @@ svg {
 }
 
 .search-results__option:hover {
-  background: #f3f4f6;
+  background: var(--color-surface-2);
 }
 
 .search-results__option[aria-selected="true"] {
-  background: #eef2ff;
+  background: var(--color-selected-soft);
 }
 
 .search-results__symbol {
@@ -341,7 +421,7 @@ svg {
 }
 
 .search__input::placeholder {
-  color: #9ca3af;
+  color: var(--color-placeholder);
 }
 
 .progress-text {
@@ -447,14 +527,16 @@ svg {
    대화상자
    ============================================================ */
 dialog {
+  padding: var(--space-5);
+  color: var(--color-text);
+  background: var(--color-surface);
   border: 0;
   border-radius: var(--radius-panel);
-  padding: var(--space-5);
   box-shadow: var(--shadow-dialog);
 }
 
 dialog::backdrop {
-  background: rgba(17, 24, 39, 0.45);
+  background: var(--color-backdrop);
 }
 
 .dialog-title {
@@ -504,8 +586,8 @@ dialog::backdrop {
   max-width: 260px;
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
-  color: #ffffff;
-  background: rgba(17, 24, 39, 0.92);
+  color: var(--color-tooltip-text);
+  background: var(--color-tooltip-bg);
   border-radius: var(--radius-cell);
   pointer-events: none;
 }
@@ -537,7 +619,7 @@ dialog::backdrop {
   aspect-ratio: 1;
   min-width: 0;
   padding: 0;
-  color: #111827;
+  color: var(--color-cell-text);
   border-radius: var(--radius-cell);
   cursor: pointer;
   user-select: none;
@@ -572,12 +654,12 @@ dialog::backdrop {
 }
 
 .element-cell.is-selected {
-  box-shadow: inset 0 0 0 3px #111827;
+  box-shadow: inset 0 0 0 3px var(--color-cell-mark);
 }
 
 .element-cell.is-match {
   z-index: 1;
-  outline: 3px solid #111827;
+  outline: 3px solid var(--color-cell-mark);
   outline-offset: 1px;
 }
 
@@ -610,11 +692,11 @@ dialog::backdrop {
 }
 
 .element-card:hover {
-  background: #f9fafb;
+  background: var(--color-surface-3);
 }
 
 .element-card.is-selected {
-  box-shadow: inset 0 0 0 2px #111827;
+  box-shadow: inset 0 0 0 2px var(--color-focus);
 }
 
 .element-card__number {
@@ -702,7 +784,7 @@ dialog::backdrop {
   gap: 5px;
   padding: 2px 9px;
   font-size: var(--text-xs);
-  background: #f3f4f6;
+  background: var(--color-surface-2);
   border-radius: 999px;
 }
 
@@ -803,20 +885,20 @@ dialog::backdrop {
 
 .bohr-orbit {
   fill: none;
-  stroke: #d1d5db;
+  stroke: var(--bohr-orbit);
   stroke-width: 1;
 }
 
 .bohr-electron {
-  fill: #1f2937;
+  fill: var(--bohr-electron);
 }
 
 .bohr-nucleus {
-  fill: #111827;
+  fill: var(--bohr-nucleus);
 }
 
 .bohr-nucleus-label {
-  fill: #ffffff;
+  fill: var(--bohr-nucleus-text);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -910,7 +992,7 @@ dialog::backdrop {
   height: 8px;
   margin: var(--space-2) 0 var(--space-5);
   overflow: hidden;
-  background: #e5e7eb;
+  background: var(--color-border);
   border-radius: 999px;
 }
 
@@ -964,7 +1046,7 @@ dialog::backdrop {
 }
 
 .quiz-mode:hover {
-  background: #f9fafb;
+  background: var(--color-surface-3);
 }
 
 .quiz-mode[aria-pressed="true"] {
@@ -1009,7 +1091,7 @@ dialog::backdrop {
 }
 
 .quiz-option:hover:not(:disabled) {
-  background: #f3f4f6;
+  background: var(--color-surface-2);
 }
 
 .quiz-option__badge {
@@ -1020,18 +1102,18 @@ dialog::backdrop {
   width: 24px;
   height: 24px;
   font-size: var(--text-xs);
-  background: #eef2ff;
+  background: var(--color-selected-soft);
   border-radius: 50%;
 }
 
 .quiz-option.is-correct {
-  background: #f0fdf4;
+  background: var(--color-success-bg);
   border-color: var(--color-success);
   box-shadow: inset 0 0 0 1px var(--color-success);
 }
 
 .quiz-option.is-wrong {
-  background: #fef2f2;
+  background: var(--color-danger-bg);
   border-color: var(--color-danger);
   box-shadow: inset 0 0 0 1px var(--color-danger);
 }
@@ -1046,12 +1128,12 @@ dialog::backdrop {
 }
 
 .element-cell.is-correct {
-  outline: 3px solid var(--color-success);
+  outline: 3px solid var(--color-cell-correct);
   outline-offset: -3px;
 }
 
 .element-cell.is-wrong {
-  outline: 3px solid var(--color-danger);
+  outline: 3px solid var(--color-cell-wrong);
   outline-offset: -3px;
 }
 
@@ -1066,15 +1148,15 @@ dialog::backdrop {
 }
 
 .quiz-feedback--correct {
-  color: #14532d;
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
 }
 
 .quiz-feedback--wrong {
-  color: #7f1d1d;
-  background: #fef2f2;
-  border-color: #fecaca;
+  color: var(--color-danger-text);
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
 }
 
 .quiz-feedback__icon {
@@ -1117,9 +1199,9 @@ dialog::backdrop {
 }
 
 .btn--danger {
-  color: #ffffff;
-  background: var(--color-danger);
-  border-color: var(--color-danger);
+  color: var(--color-on-solid);
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
 }
 
 .btn--danger:hover {
@@ -1152,7 +1234,7 @@ dialog::backdrop {
   bottom: 2px;
   font-size: 8px;
   line-height: 1;
-  color: #111827;
+  color: var(--color-cell-text);
   opacity: 0.75;
 }
 
@@ -1211,7 +1293,7 @@ dialog::backdrop {
   gap: 4px;
   padding: 2px 4px 2px 10px;
   font-size: var(--text-sm);
-  background: #eef2ff;
+  background: var(--color-selected-soft);
   border-radius: 999px;
 }
 
@@ -1232,7 +1314,7 @@ dialog::backdrop {
 }
 
 .compare-chip__remove:hover {
-  background: #c7d2fe;
+  background: var(--color-chip-strong);
 }
 
 .compare-dialog {
@@ -1257,7 +1339,7 @@ dialog::backdrop {
   gap: 2px;
   padding: var(--space-2);
   text-align: center;
-  background: #f9fafb;
+  background: var(--color-surface-3);
   border-radius: var(--radius-button);
 }
 
@@ -1362,7 +1444,7 @@ dialog::backdrop {
 }
 
 .filter-chip[aria-pressed="true"] {
-  color: #ffffff;
+  color: var(--color-bg);
   background: var(--color-text);
   border-color: var(--color-text);
 }
@@ -1459,9 +1541,21 @@ dialog::backdrop {
   gap: 0;
   aspect-ratio: auto;
   min-height: 40px;
+  color: #111827;
   background: #ffffff;
   border: 1px solid var(--color-border-strong);
   cursor: default;
+}
+
+.teacher-preview,
+.print-area {
+  color-scheme: light;
+}
+
+.teacher-preview .element-cell--placeholder,
+.print-area .element-cell--placeholder {
+  color: #6b7280;
+  border-color: #d1d5db;
 }
 
 .worksheet-cell:hover {
@@ -1481,7 +1575,7 @@ dialog::backdrop {
 .worksheet__name {
   font-size: clamp(6px, 0.65vw, 9px);
   line-height: 1.1;
-  color: var(--color-text-muted);
+  color: #4b5563;
 }
 
 .worksheet--hide-symbol .element-cell__symbol,
@@ -1556,7 +1650,7 @@ dialog::backdrop {
 .reaction-card {
   padding: var(--space-4);
   text-align: center;
-  background: #f9fafb;
+  background: var(--color-surface-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
 }
@@ -1613,7 +1707,7 @@ dialog::backdrop {
 }
 
 .reaction-example:hover {
-  background: #f3f4f6;
+  background: var(--color-surface-2);
 }
 
 .reaction-example__equation {
@@ -1694,7 +1788,7 @@ dialog::backdrop {
 }
 
 .timeline-entry:hover {
-  background: #f3f4f6;
+  background: var(--color-surface-2);
 }
 
 .timeline-entry__year {

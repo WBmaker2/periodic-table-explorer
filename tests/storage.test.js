@@ -27,14 +27,14 @@ test('저장 키는 periodic-table:v1 하나다', () => {
 test('저장·불러오기 라운드트립', () => {
   const storage = fakeStorage();
   const first = createStore(storage);
-  first.update({ explored: [26, 6], quiz: { highScore: 120, plays: 2 }, settings: { view: 'cards' } });
+  first.update({ explored: [26, 6], quiz: { highScore: 120, plays: 2 }, settings: { view: 'cards', theme: 'dark' } });
 
   const second = createStore(storage);
   assert.deepEqual(second.getState(), {
     favorites: [],
     explored: [6, 26],
     quiz: { highScore: 120, plays: 2 },
-    settings: { animation: true, view: 'cards', category: 'all' }
+    settings: { animation: true, view: 'cards', category: 'all', theme: 'dark' }
   });
 });
 
@@ -54,7 +54,7 @@ test('잘못된 타입과 값은 무시한다', () => {
     favorites: 'x',
     explored: { a: 1 },
     quiz: { highScore: -5, plays: 'many' },
-    settings: { animation: 'yes', view: 'grid', category: 3 }
+    settings: { animation: 'yes', view: 'grid', category: 3, theme: 'neon' }
   });
   const store = createStore(fakeStorage({ [STORAGE_KEY]: raw }));
   assert.deepEqual(store.getState(), DEFAULT_STATE);
@@ -65,7 +65,17 @@ test('update는 quiz·settings를 얕게 병합한다', () => {
   store.update({ quiz: { highScore: 50 } });
   store.update({ settings: { animation: false } });
   assert.deepEqual(store.getState().quiz, { highScore: 50, plays: 0 });
-  assert.deepEqual(store.getState().settings, { animation: false, view: 'table', category: 'all' });
+  assert.deepEqual(store.getState().settings, { animation: false, view: 'table', category: 'all', theme: 'system' });
+});
+
+test('테마는 system·light·dark만 허용하고 나머지는 system으로 복구한다', () => {
+  for (const theme of ['system', 'light', 'dark']) {
+    const store = createStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify({ settings: { theme } }) }));
+    assert.equal(store.getState().settings.theme, theme);
+  }
+
+  const invalid = createStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify({ settings: { theme: 'neon' } }) }));
+  assert.equal(invalid.getState().settings.theme, 'system');
 });
 
 test('저장이 실패해도 메모리 상태로 계속 동작한다', () => {

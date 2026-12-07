@@ -6,6 +6,19 @@
   <title>주기율표 탐구</title>
   <meta name="description" content="118개 원소를 탐구하고 전자 껍질 애니메이션과 퀴즈로 익히는 인터랙티브 주기율표" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232563eb'/%3E%3Ctext x='32' y='45' font-family='sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
+  <script>
+    // 첫 페인트 전에 저장된 테마를 적용해 화면 깜빡임을 막는다.
+    (() => {
+      try {
+        const raw = localStorage.getItem('periodic-table:v1');
+        const saved = raw ? JSON.parse(raw)?.settings?.theme : 'system';
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : dark ? 'dark' : 'light';
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -13,8 +26,11 @@
 
   <header class="app-header">
     <div class="app-header__inner">
-      <h1 class="app-title">주기율표 탐구</h1>
-      <p class="app-subtitle">118개 원소를 둘러보고, 전자 껍질과 퀴즈로 익혀요</p>
+      <div class="app-header__titles">
+        <h1 class="app-title">주기율표 탐구</h1>
+        <p class="app-subtitle">118개 원소를 둘러보고, 전자 껍질과 퀴즈로 익혀요</p>
+      </div>
+      <button id="theme-toggle" class="btn btn--quiet theme-toggle" type="button">테마: 시스템</button>
     </div>
   </header>
 
