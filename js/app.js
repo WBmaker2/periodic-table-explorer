@@ -10,6 +10,7 @@ import { createSession, getResult, isCorrectAnswer, maxScoreFor, nextQuestion, Q
 import { findReaction, suggestReactions } from './reactions.js';
 import { normalizeQuery, searchElements } from './search.js';
 import { createStore } from './storage.js';
+import { getDiscoveryEntries, groupByEra } from './timeline.js';
 import { applyCategoryColors, mountCards, mountTable, renderAnswerKey, renderLegend, renderWorksheet } from './table.js';
 
 const state = {
@@ -837,6 +838,46 @@ function setupReactions() {
   });
 }
 
+function setupTimeline({ openDetail, focusCell, mobileQuery }) {
+  const button = document.getElementById('timeline-button');
+  const dialog = document.getElementById('timeline-dialog');
+  const content = document.getElementById('timeline-content');
+  if (!button || !dialog || !content) return;
+
+  for (const group of groupByEra(getDiscoveryEntries())) {
+    const section = make('section', 'timeline-era');
+    section.append(make('h3', 'timeline-era__title', `${group.label} (${group.entries.length})`));
+
+    const list = make('ol', 'timeline-era__list');
+    for (const entry of group.entries) {
+      const item = make('li');
+      const entryButton = make('button', 'timeline-entry');
+      entryButton.type = 'button';
+      entryButton.dataset.z = String(entry.z);
+      entryButton.append(
+        make('span', 'timeline-entry__year', entry.year == null ? '고대' : String(entry.year)),
+        make('span', 'timeline-entry__symbol', entry.symbol),
+        make('span', 'timeline-entry__name', entry.nameKo)
+      );
+      item.append(entryButton);
+      list.append(item);
+    }
+
+    section.append(list);
+    content.append(section);
+  }
+
+  content.addEventListener('click', (event) => {
+    const entry = event.target.closest('.timeline-entry');
+    if (!entry) return;
+    dialog.close();
+    openDetail(Number(entry.dataset.z), { focus: true });
+    if (!mobileQuery.matches) focusCell(Number(entry.dataset.z));
+  });
+
+  button.addEventListener('click', () => dialog.showModal());
+}
+
 function setupTeacher() {
   const button = document.getElementById('teacher-button');
   const dialog = document.getElementById('teacher-dialog');
@@ -1137,6 +1178,11 @@ export function boot() {
   setupSearch({ table, mobileQuery, openDetail, applyFilters });
   setupQuiz({ store, closeDetail });
   setupReactions();
+  setupTimeline({
+    openDetail,
+    focusCell: (z) => table.focusCell(z),
+    mobileQuery
+  });
   setupTeacher();
   setupUpdates();
 }
