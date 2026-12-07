@@ -1511,6 +1511,131 @@ dialog::backdrop {
   display: none;
 }
 
+/* ============================================================
+   반응 시연
+   ============================================================ */
+.reactions-dialog {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.reactions__lead {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.reactions__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.reactions__picker label {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.reactions__picker select {
+  min-height: 40px;
+  max-width: 60vw;
+  padding: 4px 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-button);
+}
+
+.reactions__result {
+  min-height: 88px;
+  margin-bottom: var(--space-4);
+}
+
+.reaction-card {
+  padding: var(--space-4);
+  text-align: center;
+  background: #f9fafb;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+}
+
+.reaction-card__equation {
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  font-weight: 700;
+}
+
+.reaction-card__product {
+  margin-top: var(--space-1);
+  font-weight: 600;
+}
+
+.reaction-card__note {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.reactions__empty {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.reactions__suggestions {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.reactions__subtitle {
+  margin: var(--space-2) 0;
+  font-size: var(--text-base);
+}
+
+.reactions__examples {
+  display: grid;
+  gap: 2px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.reaction-example {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  font-size: var(--text-sm);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.reaction-example:hover {
+  background: #f3f4f6;
+}
+
+.reaction-example__equation {
+  font-weight: 600;
+}
+
+.reaction-example__product {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 599px) {
+  .reactions__picker label {
+    flex: 1 1 100%;
+  }
+
+  .reactions__picker select {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 .app-footer__actions {
   display: flex;
   flex-wrap: wrap;

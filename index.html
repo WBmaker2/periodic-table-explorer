@@ -39,6 +39,7 @@
           <div id="search-results" class="search-results" role="listbox" aria-label="검색 결과" hidden></div>
         </form>
         <button id="quiz-button" class="btn" type="button">퀴즈</button>
+        <button id="reactions-button" class="btn" type="button" aria-haspopup="dialog">반응</button>
         <button id="favorites-filter" class="btn btn--quiet" type="button" aria-pressed="false">☆ 즐겨찾기만</button>
         <p id="explore-progress" class="progress-text">탐구 0 / 118</p>
       </section>
@@ -139,6 +140,24 @@
   <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title">
     <h2 id="compare-title" class="dialog-title">원소 비교</h2>
     <div id="compare-content" class="compare-dialog__content"></div>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn" type="submit">닫기</button>
+    </form>
+  </dialog>
+
+  <dialog id="reactions-dialog" class="reactions-dialog" aria-labelledby="reactions-title">
+    <h2 id="reactions-title" class="dialog-title">반응 시연</h2>
+    <p class="reactions__lead">원소 두 개를 고르면 대표 반응을 보여 줍니다.</p>
+    <div class="reactions__picker">
+      <label for="reaction-a">첫 번째 원소</label>
+      <select id="reaction-a"></select>
+      <label for="reaction-b">두 번째 원소</label>
+      <select id="reaction-b"></select>
+      <button id="reaction-show" class="btn" type="button">반응 보기</button>
+    </div>
+    <div id="reaction-result" class="reactions__result" aria-live="polite"></div>
+    <h3 class="reactions__subtitle">예시 반응</h3>
+    <ul id="reaction-examples" class="reactions__examples"></ul>
     <form method="dialog" class="dialog-actions">
       <button class="btn" type="submit">닫기</button>
     </form>

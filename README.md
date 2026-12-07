@@ -13,6 +13,7 @@
 - **검색**: 한국어 이름, 영문 이름, 기호, 원자번호
 - **퀴즈**: `기호 → 이름`, `원소 찾기`, `이름 → 기호`, `껍질 수 맞히기` 4종, 10문제 세트, 점수·콤보
 - **비교 모드**: 원소 2개를 골라 속성을 나란히 비교
+- **반응 시연**: 원소 2개를 고르면 큐레이션한 대표 화학 반응식(균형 검증됨)을 보여 줌
 - **교사 모드**: 기호/이름/원자번호를 숨긴 인쇄용 빈칸 주기율표와 정답지
 - **저장**: 탐구한 원소, 즐겨찾기, 퀴즈 최고 점수와 플레이 횟수를 브라우저에 저장
 
@@ -44,6 +45,7 @@ npm test
 | `tests/quiz.test.js` | 퀴즈 4종 생성·채점 |
 | `tests/filters.test.js` | 필터 조합·성질 분류 |
 | `tests/compare.test.js` | 원소 비교 속성 행 |
+| `tests/reactions.test.js` | 반응식 원자 수 균형·원소 쌍 조회 |
 | `tests/storage.test.js` | localStorage 저장·복구·폴백 |
 | `tests/smoke.test.js` | HTML 골격·모듈 로드 |
 
@@ -53,12 +55,14 @@ npm test
 index.html            화면 골격
 styles.css            디자인 토큰과 모든 스타일
 data/elements.js      118개 원소 데이터, 분류 상수
+data/reactions.js     큐레이션한 대표 반응식
 data/updates.js       업데이트 내역 모달 데이터
 js/app.js             부트스트랩·상태·화면 전환
 js/table.js           주기율표 좌표·표/카드/범례 렌더링
 js/detail.js          상세 패널·Bohr SVG
 js/search.js          검색 정규화·랭킹
 js/filters.js         필터 조합·성질 분류
+js/reactions.js       반응 조회
 js/quiz.js            퀴즈 엔진
 js/storage.js         localStorage 저장소
 tests/                node:test 단위 테스트

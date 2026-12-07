@@ -1,11 +1,13 @@
 // app.js: 부트스트랩, 전역 상태, 화면 전환.
 // 모든 모듈을 조립하는 진입점이다. DOM 접근은 boot() 안에서만 한다.
 
-import { CATEGORIES, CATEGORY_ORDER, ELEMENTS, ELEMENT_BY_NUMBER, STATE_LABELS } from '../data/elements.js';
+import { CATEGORIES, CATEGORY_ORDER, ELEMENTS, ELEMENT_BY_NUMBER, ELEMENT_BY_SYMBOL, STATE_LABELS } from '../data/elements.js';
+import { REACTIONS } from '../data/reactions.js';
 import { UPDATES } from '../data/updates.js';
 import { renderComparison, renderDetail } from './detail.js';
 import { createFilters, isFilterActive, matchesFilters, toggleInSet } from './filters.js';
 import { createSession, getResult, isCorrectAnswer, maxScoreFor, nextQuestion, QUIZ_MODES, submitAnswer } from './quiz.js';
+import { findReaction, suggestReactions } from './reactions.js';
 import { normalizeQuery, searchElements } from './search.js';
 import { createStore } from './storage.js';
 import { applyCategoryColors, mountCards, mountTable, renderAnswerKey, renderLegend, renderWorksheet } from './table.js';
@@ -739,6 +741,102 @@ function setupQuiz({ store, closeDetail }) {
   });
 }
 
+function setupReactions() {
+  const button = document.getElementById('reactions-button');
+  const dialog = document.getElementById('reactions-dialog');
+  const selectA = document.getElementById('reaction-a');
+  const selectB = document.getElementById('reaction-b');
+  const showButton = document.getElementById('reaction-show');
+  const result = document.getElementById('reaction-result');
+  const examples = document.getElementById('reaction-examples');
+  if (!button || !dialog || !selectA || !selectB || !showButton || !result || !examples) return;
+
+  for (const select of [selectA, selectB]) {
+    for (let period = 1; period <= 7; period += 1) {
+      const group = document.createElement('optgroup');
+      group.label = `${period}주기`;
+      for (const element of ELEMENTS.filter((item) => item.period === period)) {
+        const option = document.createElement('option');
+        option.value = element.symbol;
+        option.textContent = `${element.nameKo} (${element.symbol})`;
+        group.append(option);
+      }
+      select.append(group);
+    }
+  }
+
+  selectA.value = 'H';
+  selectB.value = 'O';
+
+  function reactionButton(reaction) {
+    const item = make('button', 'reaction-example');
+    item.type = 'button';
+    item.dataset.a = reaction.elements[0];
+    item.dataset.b = reaction.elements[1];
+    item.append(
+      make('span', 'reaction-example__equation', reaction.equation),
+      make('span', 'reaction-example__product', reaction.productKo)
+    );
+    return item;
+  }
+
+  function render() {
+    const a = selectA.value;
+    const b = selectB.value;
+    result.replaceChildren();
+
+    if (a === b) {
+      result.append(make('p', 'reactions__empty', '서로 다른 두 원소를 골라 주세요.'));
+      return;
+    }
+
+    const reaction = findReaction(a, b);
+    if (reaction) {
+      const card = make('div', 'reaction-card');
+      card.append(
+        make('p', 'reaction-card__equation', reaction.equation),
+        make('p', 'reaction-card__product', reaction.productKo),
+        make('p', 'reaction-card__note', reaction.noteKo)
+      );
+      result.append(card);
+      return;
+    }
+
+    const nameA = ELEMENT_BY_SYMBOL.get(a)?.nameKo ?? a;
+    const nameB = ELEMENT_BY_SYMBOL.get(b)?.nameKo ?? b;
+    result.append(make('p', 'reactions__empty', `${nameA} + ${nameB} 조합의 대표 반응은 아직 없습니다. 아래 예시에서 골라 보세요.`));
+
+    const suggestions = [...suggestReactions(a, 3), ...suggestReactions(b, 3)]
+      .filter((item, index, list) => list.findIndex((reaction) => reaction.equation === item.equation) === index)
+      .slice(0, 3);
+
+    if (suggestions.length > 0) {
+      const tip = make('div', 'reactions__suggestions');
+      for (const suggestion of suggestions) tip.append(reactionButton(suggestion));
+      result.append(tip);
+    }
+  }
+
+  for (const reaction of REACTIONS) examples.append(reactionButton(reaction));
+
+  selectA.addEventListener('change', render);
+  selectB.addEventListener('change', render);
+  showButton.addEventListener('click', render);
+
+  dialog.addEventListener('click', (event) => {
+    const example = event.target.closest('.reaction-example');
+    if (!example) return;
+    selectA.value = example.dataset.a;
+    selectB.value = example.dataset.b;
+    render();
+  });
+
+  button.addEventListener('click', () => {
+    render();
+    dialog.showModal();
+  });
+}
+
 function setupTeacher() {
   const button = document.getElementById('teacher-button');
   const dialog = document.getElementById('teacher-dialog');
@@ -1038,6 +1136,7 @@ export function boot() {
   setupFilters({ applyFilters });
   setupSearch({ table, mobileQuery, openDetail, applyFilters });
   setupQuiz({ store, closeDetail });
+  setupReactions();
   setupTeacher();
   setupUpdates();
 }
