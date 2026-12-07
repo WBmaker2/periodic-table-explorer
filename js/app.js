@@ -1,23 +1,26 @@
 // app.js: 부트스트랩, 전역 상태, 화면 전환.
 // 모든 모듈을 조립하는 진입점이다. DOM 접근은 boot() 안에서만 한다.
 
-import { CATEGORIES, ELEMENTS, ELEMENT_BY_NUMBER } from '../data/elements.js';
+import { CATEGORIES, CATEGORY_ORDER, ELEMENTS, ELEMENT_BY_NUMBER, STATE_LABELS } from '../data/elements.js';
 import { UPDATES } from '../data/updates.js';
-import { renderDetail } from './detail.js';
-import { createSession, getResult, maxScoreFor, nextQuestion, QUIZ_MODES, submitAnswer } from './quiz.js';
+import { renderComparison, renderDetail } from './detail.js';
+import { createFilters, isFilterActive, matchesFilters, toggleInSet } from './filters.js';
+import { createSession, getResult, isCorrectAnswer, maxScoreFor, nextQuestion, QUIZ_MODES, submitAnswer } from './quiz.js';
 import { normalizeQuery, searchElements } from './search.js';
 import { createStore } from './storage.js';
-import { applyCategoryColors, mountCards, mountTable, renderLegend } from './table.js';
+import { applyCategoryColors, mountCards, mountTable, renderAnswerKey, renderLegend, renderWorksheet } from './table.js';
 
 const state = {
   screen: 'explore',
   selectedZ: null,
   view: 'table',
-  search: '',
   animate: true,
+  favoriteOnly: false,
+  filters: createFilters(),
   quiz: null,
   quizMode: 'symbol-to-name',
-  quizOutcome: null
+  quizOutcome: null,
+  compare: []
 };
 
 function make(tag, className, text) {
@@ -27,7 +30,7 @@ function make(tag, className, text) {
   return node;
 }
 
-function setupSearch({ table, cards, mobileQuery, openDetail }) {
+function setupSearch({ table, mobileQuery, openDetail, applyFilters }) {
   const form = document.getElementById('search-form');
   const input = document.getElementById('search-input');
   const list = document.getElementById('search-results');
@@ -57,13 +60,11 @@ function setupSearch({ table, cards, mobileQuery, openDetail }) {
     list.replaceChildren();
 
     if (results.length === 0) {
-      const empty = make('p', 'search-results__empty', '검색 결과가 없습니다. 이름, 기호, 원자번호로 검색해 보세요.');
-      list.append(empty);
+      list.append(make('p', 'search-results__empty', '검색 결과가 없습니다. 이름, 기호, 원자번호로 검색해 보세요.'));
       return;
     }
 
-    const count = make('p', 'search-results__count', `검색 결과 ${results.length}개`);
-    list.append(count);
+    list.append(make('p', 'search-results__count', `검색 결과 ${results.length}개`));
 
     for (const [index, element] of results.slice(0, 8).entries()) {
       const option = make('div', 'search-results__option');
@@ -72,11 +73,8 @@ function setupSearch({ table, cards, mobileQuery, openDetail }) {
       option.setAttribute('aria-selected', String(index === activeIndex));
       option.dataset.z = String(element.atomicNumber);
 
-      const symbol = make('span', 'search-results__symbol', element.symbol);
-      const name = make('span', null, element.nameKo);
       const meta = make('span', 'search-results__num', `${element.atomicNumber} · ${CATEGORIES[element.category].label}`);
-
-      option.append(symbol, name, meta);
+      option.append(make('span', 'search-results__symbol', element.symbol), make('span', null, element.nameKo), meta);
       list.append(option);
     }
   }
@@ -90,21 +88,17 @@ function setupSearch({ table, cards, mobileQuery, openDetail }) {
       list.hidden = true;
       setExpanded(false);
       input.removeAttribute('aria-activedescendant');
-      table.setSearchMatches(null);
-      cards.setSearchMatches(null);
+      applyFilters();
       return;
     }
 
     results = searchElements(ELEMENTS, query, { limit: Infinity });
-    const matches = new Set(results.map((element) => element.atomicNumber));
-    table.setSearchMatches(matches);
-    cards.setSearchMatches(matches);
-
     activeIndex = -1;
     renderResults();
     list.hidden = false;
     setExpanded(true);
     syncActive();
+    applyFilters();
   }
 
   function selectResult(z) {
@@ -175,6 +169,175 @@ function setupSearch({ table, cards, mobileQuery, openDetail }) {
       setExpanded(false);
     }
   });
+}
+
+function setupFilters({ applyFilters }) {
+  const body = document.getElementById('filter-body');
+  const favoriteButton = document.getElementById('favorites-filter');
+  if (!body || !favoriteButton) return;
+
+  const groupSelect = document.createElement('select');
+  groupSelect.id = 'filter-group';
+
+  const resetButton = make('button', 'btn btn--quiet', '필터 초기화');
+  resetButton.type = 'button';
+  resetButton.id = 'filter-reset';
+
+  const chip = (filter, value, label) => {
+    const button = make('button', 'filter-chip', label);
+    button.type = 'button';
+    button.dataset.filter = filter;
+    button.dataset.value = value;
+    button.setAttribute('aria-pressed', 'false');
+    return button;
+  };
+
+  const categoryGroup = make('fieldset', 'filters__group');
+  categoryGroup.append(make('legend', null, '분류'));
+  const categoryChips = make('div', 'filters__chips');
+  for (const category of CATEGORY_ORDER) {
+    categoryChips.append(chip('category', category, CATEGORIES[category].label));
+  }
+  categoryGroup.append(categoryChips);
+
+  const stateGroup = make('fieldset', 'filters__group');
+  stateGroup.append(make('legend', null, '상온 상태'));
+  const stateChips = make('div', 'filters__chips');
+  for (const [value, label] of Object.entries(STATE_LABELS)) {
+    stateChips.append(chip('state', value, label));
+  }
+  stateGroup.append(stateChips);
+
+  const kindGroup = make('fieldset', 'filters__group');
+  kindGroup.append(make('legend', null, '성질'));
+  const kindChips = make('div', 'filters__chips');
+  for (const [value, label] of [['metal', '금속'], ['metalloid', '준금속'], ['nonmetal', '비금속']]) {
+    kindChips.append(chip('kind', value, label));
+  }
+  kindGroup.append(kindChips);
+
+  const groupLabel = make('label', 'filters__select', '족');
+  groupSelect.replaceChildren();
+  for (const value of ['all', ...Array.from({ length: 18 }, (_, i) => String(i + 1))]) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value === 'all' ? '전체' : `${value}족`;
+    groupSelect.append(option);
+  }
+  groupLabel.append(groupSelect);
+
+  body.append(categoryGroup, stateGroup, kindGroup, groupLabel, resetButton);
+
+  function syncChips() {
+    for (const button of body.querySelectorAll('.filter-chip')) {
+      const { filter, value } = button.dataset;
+      const set = filter === 'category' ? state.filters.categories
+        : filter === 'state' ? state.filters.states
+          : state.filters.kinds;
+      button.setAttribute('aria-pressed', String(set.has(value)));
+    }
+    groupSelect.value = state.filters.group;
+    favoriteButton.setAttribute('aria-pressed', String(state.favoriteOnly));
+  }
+
+  body.addEventListener('click', (event) => {
+    const button = event.target.closest('.filter-chip');
+    if (!button) return;
+    const key = button.dataset.filter === 'category' ? 'categories'
+      : button.dataset.filter === 'state' ? 'states'
+        : 'kinds';
+    state.filters[key] = toggleInSet(state.filters[key], button.dataset.value);
+    syncChips();
+    applyFilters();
+  });
+
+  groupSelect.addEventListener('change', () => {
+    state.filters.group = groupSelect.value;
+    applyFilters();
+  });
+
+  resetButton.addEventListener('click', () => {
+    state.filters = createFilters();
+    syncChips();
+    applyFilters();
+  });
+
+  favoriteButton.addEventListener('click', () => {
+    state.favoriteOnly = !state.favoriteOnly;
+    favoriteButton.setAttribute('aria-pressed', String(state.favoriteOnly));
+    applyFilters();
+  });
+
+  syncChips();
+}
+
+function setupCompare({ onChange }) {
+  const tray = document.getElementById('compare-tray');
+  const chips = document.getElementById('compare-chips');
+  const openButton = document.getElementById('compare-open');
+  const clearButton = document.getElementById('compare-clear');
+  const dialog = document.getElementById('compare-dialog');
+  const content = document.getElementById('compare-content');
+  if (!tray || !chips || !openButton || !clearButton || !dialog || !content) {
+    return { toggle() {}, has: () => false };
+  }
+
+  function render() {
+    tray.hidden = state.compare.length === 0;
+    chips.replaceChildren();
+
+    for (const z of state.compare) {
+      const element = ELEMENT_BY_NUMBER.get(z);
+      const chip = make('span', 'compare-chip');
+      chip.append(make('span', 'compare-chip__symbol', element.symbol), make('span', null, element.nameKo));
+
+      const remove = make('button', 'compare-chip__remove', '×');
+      remove.type = 'button';
+      remove.dataset.remove = String(z);
+      remove.setAttribute('aria-label', `${element.nameKo} 비교에서 빼기`);
+      chip.append(remove);
+      chips.append(chip);
+    }
+
+    openButton.disabled = state.compare.length !== 2;
+  }
+
+  function toggle(z) {
+    if (state.compare.includes(z)) {
+      state.compare = state.compare.filter((value) => value !== z);
+    } else {
+      if (state.compare.length >= 2) state.compare.shift();
+      state.compare.push(z);
+    }
+    render();
+    onChange?.();
+  }
+
+  chips.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove]');
+    if (button) toggle(Number(button.dataset.remove));
+  });
+
+  clearButton.addEventListener('click', () => {
+    state.compare = [];
+    render();
+    onChange?.();
+  });
+
+  openButton.addEventListener('click', () => {
+    if (state.compare.length !== 2) return;
+    const [a, b] = state.compare.map((z) => ELEMENT_BY_NUMBER.get(z));
+    renderComparison(a, b, content);
+    dialog.showModal();
+    dialog.querySelector('button')?.focus();
+  });
+
+  render();
+
+  return {
+    toggle,
+    has: (z) => state.compare.includes(z)
+  };
 }
 
 function setupQuiz({ store, closeDetail }) {
@@ -258,10 +421,78 @@ function setupQuiz({ store, closeDetail }) {
     content.append(start);
   }
 
+  function optionLabel(question, value) {
+    if (question.answerType === 'z') return ELEMENT_BY_NUMBER.get(Number(value)).nameKo;
+    if (question.answerType === 'number') return `${value}개`;
+    return String(value);
+  }
+
+  function renderOptions(question, session, answering) {
+    const group = make('div', 'quiz-options');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-labelledby', 'quiz-question-title');
+
+    question.options.forEach((value, index) => {
+      const button = make('button', 'quiz-option');
+      button.type = 'button';
+      button.dataset.value = String(value);
+      button.append(make('span', 'quiz-option__badge', String(index + 1)), make('span', null, optionLabel(question, value)));
+
+      if (!answering) {
+        button.disabled = true;
+        const answer = session.answers.at(-1);
+        if (isCorrectAnswer(question, value)) button.classList.add('is-correct');
+        if (String(value) === String(answer.picked) && !answer.correct) button.classList.add('is-wrong');
+      }
+      group.append(button);
+    });
+
+    content.append(group);
+  }
+
+  function renderSkip() {
+    const skip = make('button', 'btn btn--quiet', '건너뛰기');
+    skip.type = 'button';
+    skip.dataset.action = 'skip';
+    content.append(skip);
+  }
+
+  function renderSymbolInput(question, session, answering) {
+    content.append(make('p', 'quiz__name', question.nameKo));
+
+    const form = document.createElement('form');
+    form.className = 'quiz-symbol-form';
+    form.dataset.mode = 'symbol';
+
+    const label = make('label', 'sr-only', '원소 기호 입력');
+    label.htmlFor = 'symbol-input';
+
+    const input = document.createElement('input');
+    input.id = 'symbol-input';
+    input.className = 'quiz-symbol-input';
+    input.type = 'text';
+    input.maxLength = 2;
+    input.autocomplete = 'off';
+    input.autocapitalize = 'characters';
+    input.spellcheck = false;
+
+    const submit = make('button', 'btn', '제출');
+    submit.type = 'submit';
+
+    if (!answering) {
+      const answer = session.answers.at(-1);
+      input.value = answer.picked == null ? '' : String(answer.picked);
+      input.disabled = true;
+      submit.disabled = true;
+    }
+
+    form.append(label, input, submit);
+    content.append(form);
+  }
+
   function renderQuestion() {
     const session = state.quiz;
     const question = session.questions[session.index];
-    const target = ELEMENT_BY_NUMBER.get(question.z);
     const answering = session.status === 'answering';
 
     const heading = make('h2', 'quiz__question-title', question.prompt);
@@ -271,35 +502,9 @@ function setupQuiz({ store, closeDetail }) {
 
     if (question.mode === 'symbol-to-name') {
       content.append(make('p', 'quiz__symbol', question.symbol));
-
-      const group = make('div', 'quiz-options');
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-labelledby', heading.id);
-
-      question.options.forEach((z, index) => {
-        const option = ELEMENT_BY_NUMBER.get(z);
-        const button = make('button', 'quiz-option');
-        button.type = 'button';
-        button.dataset.z = String(z);
-        button.append(make('span', 'quiz-option__badge', String(index + 1)), make('span', null, option.nameKo));
-
-        if (!answering) {
-          button.disabled = true;
-          const answer = session.answers.at(-1);
-          if (z === question.z) button.classList.add('is-correct');
-          if (z === answer.pickedZ && !answer.correct) button.classList.add('is-wrong');
-        }
-        group.append(button);
-      });
-      content.append(group);
-
-      if (answering) {
-        const skip = make('button', 'btn btn--quiet', '건너뛰기');
-        skip.type = 'button';
-        skip.dataset.action = 'skip';
-        content.append(skip);
-      }
-    } else {
+      renderOptions(question, session, answering);
+      if (answering) renderSkip();
+    } else if (question.mode === 'find-element') {
       const host = make('div', 'quiz-table');
       content.append(host);
       quizTable = mountTable(host, { onSelect: (z) => handleAnswer(z) });
@@ -307,30 +512,45 @@ function setupQuiz({ store, closeDetail }) {
       if (!answering) {
         const answer = session.answers.at(-1);
         quizTable.mark(question.z, 'correct');
-        if (answer.pickedZ && answer.pickedZ !== question.z) quizTable.mark(answer.pickedZ, 'wrong');
+        if (answer.picked != null && Number(answer.picked) !== question.z) quizTable.mark(Number(answer.picked), 'wrong');
       }
+    } else if (question.mode === 'name-to-symbol') {
+      renderSymbolInput(question, session, answering);
+      if (answering) renderSkip();
+    } else {
+      renderOptions(question, session, answering);
+      if (answering) renderSkip();
     }
 
-    if (!answering) {
-      const answer = session.answers.at(-1);
-      const box = make('div', `quiz-feedback quiz-feedback--${answer.correct ? 'correct' : 'wrong'}`);
-      box.tabIndex = -1;
-      const icon = make('span', 'quiz-feedback__icon', answer.correct ? '✓' : '✕');
-      icon.setAttribute('aria-hidden', 'true');
+    if (!answering) content.append(buildFeedback(question, session));
+  }
 
-      let message;
-      if (answer.correct) message = `정답! +${answer.gained}점`;
-      else if (answer.skipped) message = `건너뛰었습니다. 정답은 ${target.nameKo}(${target.symbol})입니다.`;
-      else message = `오답. 정답은 ${target.nameKo}(${target.symbol})입니다.`;
+  function buildFeedback(question, session) {
+    const answer = session.answers.at(-1);
+    const target = ELEMENT_BY_NUMBER.get(question.z);
 
-      const next = make('button', 'btn btn-pulse', session.index === session.questions.length - 1 ? '결과 보기' : '다음 문제');
-      next.type = 'button';
-      next.id = 'quiz-next';
-      next.dataset.action = 'next';
+    const box = make('div', `quiz-feedback quiz-feedback--${answer.correct ? 'correct' : 'wrong'}`);
+    box.tabIndex = -1;
 
-      box.append(icon, make('p', 'quiz-feedback__text', message), next);
-      content.append(box);
+    const icon = make('span', 'quiz-feedback__icon', answer.correct ? '✓' : '✕');
+    icon.setAttribute('aria-hidden', 'true');
+
+    let message;
+    if (answer.correct) message = `정답! +${answer.gained}점`;
+    else {
+      const prefix = answer.skipped ? '건너뛰었습니다. ' : '오답. ';
+      if (question.mode === 'name-to-symbol') message = `${prefix}정답은 ${question.answer}입니다.`;
+      else if (question.mode === 'shell-count') message = `${prefix}정답은 ${question.answer}개입니다.`;
+      else message = `${prefix}정답은 ${target.nameKo}(${target.symbol})입니다.`;
     }
+
+    const next = make('button', 'btn btn-pulse', session.index === session.questions.length - 1 ? '결과 보기' : '다음 문제');
+    next.type = 'button';
+    next.id = 'quiz-next';
+    next.dataset.action = 'next';
+
+    box.append(icon, make('p', 'quiz-feedback__text', message), next);
+    return box;
   }
 
   function renderResult() {
@@ -351,13 +571,21 @@ function setupQuiz({ store, closeDetail }) {
 
     const review = make('ol', 'quiz-result__review');
     review.setAttribute('aria-label', '문제별 결과');
+
     state.quiz.questions.forEach((question, index) => {
       const answer = state.quiz.answers[index];
       const element = ELEMENT_BY_NUMBER.get(question.z);
       const status = answer?.correct ? '정답' : answer?.skipped ? '건너뜀' : '오답';
-      const picked = answer?.pickedZ ? ELEMENT_BY_NUMBER.get(answer.pickedZ).nameKo : '응답 없음';
+
+      let pickedText = '응답 없음';
+      if (answer?.picked != null) {
+        if (question.mode === 'name-to-symbol') pickedText = String(answer.picked);
+        else if (question.mode === 'shell-count') pickedText = `${answer.picked}개`;
+        else pickedText = ELEMENT_BY_NUMBER.get(Number(answer.picked))?.nameKo ?? '응답 없음';
+      }
+
       const item = make('li', 'quiz-result__item', `${index + 1}. ${element.symbol} ${element.nameKo} — ${status}`);
-      if (!answer?.correct) item.append(make('span', 'quiz-result__picked', ` (내 답: ${picked})`));
+      if (!answer?.correct) item.append(make('span', 'quiz-result__picked', ` (내 답: ${pickedText})`));
       review.append(item);
     });
     content.append(review);
@@ -384,9 +612,9 @@ function setupQuiz({ store, closeDetail }) {
     renderChrome();
   }
 
-  function handleAnswer(z) {
+  function handleAnswer(value) {
     if (!state.quiz || state.quiz.status !== 'answering') return;
-    state.quiz = submitAnswer(state.quiz, z);
+    state.quiz = submitAnswer(state.quiz, value);
     renderQuiz();
     content.querySelector('#quiz-next')?.focus();
   }
@@ -487,17 +715,87 @@ function setupQuiz({ store, closeDetail }) {
     }
 
     const option = event.target.closest('.quiz-option');
-    if (option && !option.disabled) handleAnswer(Number(option.dataset.z));
+    if (option && !option.disabled) handleAnswer(option.dataset.value);
+  });
+
+  content.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const form = event.target.closest('[data-mode="symbol"]');
+    if (!form) return;
+    const value = form.querySelector('#symbol-input').value.trim();
+    if (value) handleAnswer(value);
   });
 
   document.addEventListener('keydown', (event) => {
     if (state.screen !== 'quiz' || !state.quiz || state.quiz.status !== 'answering') return;
-    if (state.quiz.mode !== 'symbol-to-name' || exitDialog.open) return;
+    if (exitDialog.open) return;
     if (event.target.closest?.('input, textarea, [contenteditable]')) return;
 
+    const question = state.quiz.questions[state.quiz.index];
+    if (!question.options) return;
+
     const index = Number(event.key) - 1;
-    const options = state.quiz.questions[state.quiz.index].options;
-    if (options && options[index] !== undefined) handleAnswer(options[index]);
+    if (question.options[index] !== undefined) handleAnswer(question.options[index]);
+  });
+}
+
+function setupTeacher() {
+  const button = document.getElementById('teacher-button');
+  const dialog = document.getElementById('teacher-dialog');
+  const preview = document.getElementById('teacher-preview');
+  const printButton = document.getElementById('teacher-print');
+  const closeButton = document.getElementById('teacher-close');
+  const hideSymbol = document.getElementById('hide-symbol');
+  const hideName = document.getElementById('hide-name');
+  const hideNumber = document.getElementById('hide-number');
+  const includeKey = document.getElementById('include-answer-key');
+  const printArea = document.getElementById('print-area');
+  if (!button || !dialog || !preview || !printButton || !closeButton || !printArea) return;
+
+  const options = () => ({
+    hideSymbol: hideSymbol.checked,
+    hideName: hideName.checked,
+    hideNumber: hideNumber.checked
+  });
+
+  function renderPreview() {
+    const inner = make('div');
+    renderWorksheet(inner, options());
+    preview.replaceChildren(inner);
+  }
+
+  function renderPrint() {
+    printArea.replaceChildren();
+    printArea.append(
+      make('h1', 'print-title', '주기율표 빈칸 학습지'),
+      make('p', 'print-meta', '이름: ______________________   날짜: ______________')
+    );
+
+    const worksheet = make('div');
+    renderWorksheet(worksheet, options());
+    printArea.append(worksheet);
+
+    if (includeKey.checked) {
+      const key = make('div');
+      renderAnswerKey(key);
+      printArea.append(key);
+    }
+  }
+
+  button.addEventListener('click', () => {
+    renderPreview();
+    dialog.showModal();
+  });
+
+  for (const input of [hideSymbol, hideName, hideNumber]) {
+    input.addEventListener('change', renderPreview);
+  }
+
+  closeButton.addEventListener('click', () => dialog.close());
+
+  printButton.addEventListener('click', () => {
+    renderPrint();
+    window.print();
   });
 }
 
@@ -542,7 +840,9 @@ export function boot() {
 
   const progressEl = document.getElementById('explore-progress');
   const renderProgress = () => {
-    progressEl.textContent = `탐구 ${store.getState().explored.length} / 118`;
+    const current = store.getState();
+    const favoriteText = current.favorites.length > 0 ? ` · ★ ${current.favorites.length}` : '';
+    progressEl.textContent = `탐구 ${current.explored.length} / 118${favoriteText}`;
   };
   renderProgress();
 
@@ -553,6 +853,7 @@ export function boot() {
   const sheetClose = document.getElementById('detail-sheet-close');
 
   let lastTrigger = null;
+  let compare = { toggle() {}, has: () => false };
 
   const table = mountTable(document.getElementById('periodic-table'), {
     onSelect: (z) => openDetail(z, { focus: true }),
@@ -568,6 +869,48 @@ export function boot() {
     onSelect: (z) => openDetail(z, { focus: true })
   });
 
+  function refreshFavorites() {
+    const favorites = store.getState().favorites;
+    table.setFavorites(favorites);
+    cards.setFavorites(favorites);
+    renderProgress();
+  }
+
+  function applyFilters() {
+    const query = document.getElementById('search-input').value;
+    const searchResults = normalizeQuery(query) ? searchElements(ELEMENTS, query, { limit: Infinity }) : null;
+    const searchSet = searchResults ? new Set(searchResults.map((element) => element.atomicNumber)) : null;
+    const favorites = new Set(store.getState().favorites);
+    const active = Boolean(searchSet) || isFilterActive(state.filters) || state.favoriteOnly;
+
+    let matched = null;
+    if (active) {
+      matched = new Set(ELEMENTS.filter((element) => (
+        (!searchSet || searchSet.has(element.atomicNumber))
+        && matchesFilters(element, state.filters)
+        && (!state.favoriteOnly || favorites.has(element.atomicNumber))
+      )).map((element) => element.atomicNumber));
+    }
+
+    table.setSearchMatches(matched);
+    cards.setSearchMatches(matched);
+
+    const count = document.getElementById('filter-count');
+    if (count) count.textContent = active ? `표시 ${matched.size} / 118` : '';
+
+    const empty = document.getElementById('filter-empty');
+    if (!empty) return;
+    if (state.favoriteOnly && favorites.size === 0) {
+      empty.textContent = '즐겨찾기한 원소가 없습니다. 원소를 열고 ☆를 눌러 보세요.';
+      empty.hidden = false;
+    } else if (active && matched.size === 0) {
+      empty.textContent = '조건에 맞는 원소가 없습니다. 필터를 초기화해 보세요.';
+      empty.hidden = false;
+    } else {
+      empty.hidden = true;
+    }
+  }
+
   function openDetail(z, { focus = true } = {}) {
     const element = ELEMENT_BY_NUMBER.get(z);
     if (!element) return;
@@ -581,16 +924,23 @@ export function boot() {
       renderProgress();
     }
 
+    const favorites = store.getState().favorites;
+    const detailOptions = {
+      animate: state.animate,
+      favorite: favorites.includes(z),
+      compare: compare.has(z)
+    };
+
     if (mobileQuery.matches) {
       panel.hidden = true;
       lastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      renderDetail(element, sheetContent, { animate: state.animate });
+      renderDetail(element, sheetContent, detailOptions);
       if (!sheet.open) sheet.showModal();
       if (focus) sheetClose.focus();
     } else {
       if (sheet.open) sheet.close();
       panel.hidden = false;
-      renderDetail(element, panel, { animate: state.animate });
+      renderDetail(element, panel, detailOptions);
     }
   }
 
@@ -609,16 +959,45 @@ export function boot() {
     openDetail(state.selectedZ, { focus: false });
   }
 
+  function refreshOpenDetail() {
+    if (state.selectedZ == null) return;
+    if (mobileQuery.matches ? sheet.open : !panel.hidden) openDetail(state.selectedZ, { focus: false });
+  }
+
+  refreshFavorites();
+
+  compare = setupCompare({ onChange: refreshOpenDetail });
+
   const onDetailAction = (event) => {
     const target = event.target.closest('[data-action]');
     if (!target) return;
 
-    if (target.dataset.action === 'close-detail') closeDetail();
     if (target.dataset.action === 'toggle-animation') {
       state.animate = !state.animate;
       store.update({ settings: { animation: state.animate } });
-      if (state.selectedZ != null) openDetail(state.selectedZ, { focus: false });
+      refreshOpenDetail();
+      panel.querySelector('[data-action="toggle-animation"]')?.focus();
     }
+
+    if (target.dataset.action === 'toggle-favorite') {
+      const favorites = store.getState().favorites;
+      const next = favorites.includes(state.selectedZ)
+        ? favorites.filter((value) => value !== state.selectedZ)
+        : [...favorites, state.selectedZ];
+      store.update({ favorites: next });
+      refreshFavorites();
+      refreshOpenDetail();
+      applyFilters();
+      (mobileQuery.matches ? sheetContent : panel).querySelector('[data-action="toggle-favorite"]')?.focus();
+    }
+
+    if (target.dataset.action === 'toggle-compare') {
+      compare.toggle(state.selectedZ);
+      refreshOpenDetail();
+      (mobileQuery.matches ? sheetContent : panel).querySelector('[data-action="toggle-compare"]')?.focus();
+    }
+
+    if (target.dataset.action === 'close-detail') closeDetail();
   };
 
   panel.addEventListener('click', onDetailAction);
@@ -634,7 +1013,7 @@ export function boot() {
 
   reducedMotionQuery.addEventListener('change', (event) => {
     state.animate = !event.matches;
-    if (state.selectedZ != null) openDetail(state.selectedZ, { focus: false });
+    refreshOpenDetail();
   });
 
   const viewCards = document.getElementById('view-cards');
@@ -656,8 +1035,10 @@ export function boot() {
     syncDetailMode();
   });
 
-  setupSearch({ table, cards, mobileQuery, openDetail });
+  setupFilters({ applyFilters });
+  setupSearch({ table, mobileQuery, openDetail, applyFilters });
   setupQuiz({ store, closeDetail });
+  setupTeacher();
   setupUpdates();
 }
 

@@ -39,10 +39,24 @@
           <div id="search-results" class="search-results" role="listbox" aria-label="검색 결과" hidden></div>
         </form>
         <button id="quiz-button" class="btn" type="button">퀴즈</button>
+        <button id="favorites-filter" class="btn btn--quiet" type="button" aria-pressed="false">☆ 즐겨찾기만</button>
         <p id="explore-progress" class="progress-text">탐구 0 / 118</p>
       </section>
 
+      <div id="compare-tray" class="compare-tray" hidden>
+        <span class="compare-tray__label">비교</span>
+        <div id="compare-chips" class="compare-tray__chips"></div>
+        <button id="compare-open" class="btn" type="button" disabled>비교하기</button>
+        <button id="compare-clear" class="btn btn--quiet" type="button">비우기</button>
+      </div>
+
       <section id="legend" class="legend" aria-label="원소 분류 범례"></section>
+
+      <details id="filter-panel" class="filters">
+        <summary class="filters__summary">필터 <span id="filter-count" class="filters__count" aria-live="polite"></span></summary>
+        <div id="filter-body" class="filters__body"></div>
+      </details>
+      <p id="filter-empty" class="filter-empty" hidden></p>
 
       <div class="view-toggle" role="group" aria-label="보기 방식">
         <button id="view-cards" class="view-toggle__button" type="button" aria-pressed="true">목록</button>
@@ -106,7 +120,10 @@
 
   <footer class="app-footer">
     <p class="app-footer__note">주기율표 탐구 · 서버 없이 동작하는 정적 웹 앱</p>
-    <button id="updates-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">업데이트 내역</button>
+    <div class="app-footer__actions">
+      <button id="teacher-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">교사 모드</button>
+      <button id="updates-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">업데이트 내역</button>
+    </div>
   </footer>
 
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
@@ -118,6 +135,32 @@
       <button class="btn" type="submit">닫기</button>
     </form>
   </dialog>
+
+  <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title">
+    <h2 id="compare-title" class="dialog-title">원소 비교</h2>
+    <div id="compare-content" class="compare-dialog__content"></div>
+    <form method="dialog" class="dialog-actions">
+      <button class="btn" type="submit">닫기</button>
+    </form>
+  </dialog>
+
+  <dialog id="teacher-dialog" class="teacher-dialog" aria-labelledby="teacher-title">
+    <h2 id="teacher-title" class="dialog-title">교사 모드 · 빈칸 주기율표</h2>
+    <fieldset class="teacher-options">
+      <legend class="sr-only">학습지 옵션</legend>
+      <label><input type="checkbox" id="hide-symbol" /> 기호 숨기기</label>
+      <label><input type="checkbox" id="hide-name" /> 이름 숨기기</label>
+      <label><input type="checkbox" id="hide-number" /> 원자번호 숨기기</label>
+      <label><input type="checkbox" id="include-answer-key" checked /> 정답지 포함</label>
+    </fieldset>
+    <div id="teacher-preview" class="teacher-preview"></div>
+    <div class="dialog-actions dialog-actions--split">
+      <button id="teacher-print" class="btn btn-pulse" type="button">인쇄하기</button>
+      <button id="teacher-close" class="btn" type="button">닫기</button>
+    </div>
+  </dialog>
+
+  <section id="print-area" class="print-area" aria-hidden="true"></section>
 
   <script type="module" src="js/app.js"></script>
 </body>

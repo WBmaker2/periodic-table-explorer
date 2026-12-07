@@ -332,6 +332,12 @@ export function mountTable(container, { onSelect, onSeriesSelect, tooltip = null
       cell.classList.toggle('is-correct', status === 'correct');
       cell.classList.toggle('is-wrong', status === 'wrong');
     },
+    setFavorites(favorites) {
+      const set = new Set(favorites);
+      for (const cell of container.querySelectorAll('.element-cell[data-z]')) {
+        cell.classList.toggle('is-favorite', set.has(Number(cell.dataset.z)));
+      }
+    },
     destroy() {
       ac.abort();
       hideTooltip();
@@ -394,11 +400,109 @@ export function mountCards(container, { onSelect } = {}) {
         card.hidden = Boolean(matches) && !matches.has(Number(card.dataset.z));
       }
     },
+    setFavorites(favorites) {
+      const set = new Set(favorites);
+      for (const card of container.querySelectorAll('.element-card')) {
+        card.classList.toggle('is-favorite', set.has(Number(card.dataset.z)));
+      }
+    },
     destroy() {
       ac.abort();
       container.replaceChildren();
     }
   };
+}
+
+/**
+ * 인쇄용 빈칸 주기율표를 렌더링한다. 상호작용 없는 정적 표다.
+ * @param {HTMLElement} container
+ * @param {{ hideSymbol?: boolean, hideName?: boolean, hideNumber?: boolean }} options
+ */
+export function renderWorksheet(container, { hideSymbol = false, hideName = false, hideNumber = false } = {}) {
+  if (!container) return;
+
+  container.replaceChildren();
+  container.className = [
+    'worksheet',
+    hideSymbol ? 'worksheet--hide-symbol' : '',
+    hideName ? 'worksheet--hide-name' : '',
+    hideNumber ? 'worksheet--hide-number' : ''
+  ].filter(Boolean).join(' ');
+
+  const cells = new Map();
+  for (const element of ELEMENTS) {
+    const { row, col } = getDisplayPosition(element);
+    cells.set(key(row, col), { kind: 'element', element });
+  }
+  for (const series of SERIES) {
+    cells.set(key(series.placeholderRow, 3), { kind: 'placeholder', series });
+  }
+
+  const table = document.createElement('div');
+  table.className = 'periodic-table worksheet__table';
+  table.setAttribute('role', 'img');
+  table.setAttribute('aria-label', '빈칸 주기율표 학습지. 란타넘족과 악티넘족은 아래 두 줄에 있습니다.');
+
+  for (let row = 1; row <= ROWS; row += 1) {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'periodic-table__row';
+
+    for (let col = 1; col <= COLS; col += 1) {
+      const cell = cells.get(key(row, col));
+      if (!cell) continue;
+
+      const el = document.createElement('div');
+      el.className = 'element-cell worksheet-cell';
+
+      if (cell.kind === 'placeholder') {
+        el.classList.add('element-cell--placeholder');
+        el.textContent = cell.series.label;
+      } else {
+        const { element } = cell;
+        el.dataset.z = String(element.atomicNumber);
+
+        const number = document.createElement('span');
+        number.className = 'element-cell__number';
+        number.textContent = String(element.atomicNumber);
+
+        const symbol = document.createElement('span');
+        symbol.className = 'element-cell__symbol';
+        symbol.textContent = element.symbol;
+
+        const name = document.createElement('span');
+        name.className = 'worksheet__name';
+        name.textContent = element.nameKo;
+
+        el.append(number, symbol, name);
+      }
+
+      rowEl.append(el);
+    }
+    table.append(rowEl);
+  }
+
+  container.append(table);
+}
+
+/** 인쇄용 정답 목록(원자번호·기호·한국어 이름)을 렌더링한다. */
+export function renderAnswerKey(container) {
+  if (!container) return;
+  container.replaceChildren();
+  container.className = 'answer-key';
+
+  const title = document.createElement('h2');
+  title.className = 'answer-key__title';
+  title.textContent = '정답';
+
+  const list = document.createElement('ol');
+  list.className = 'answer-key__list';
+  for (const element of ELEMENTS) {
+    const item = document.createElement('li');
+    item.textContent = `${element.atomicNumber} ${element.symbol} ${element.nameKo}`;
+    list.append(item);
+  }
+
+  container.append(title, list);
 }
 
 /** 셀·카드의 공통 접근성 라벨. */

@@ -1143,6 +1143,381 @@ dialog::backdrop {
 }
 
 /* ============================================================
+   즐겨찾기 표시
+   ============================================================ */
+.element-cell.is-favorite::after {
+  content: "★";
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  font-size: 8px;
+  line-height: 1;
+  color: #111827;
+  opacity: 0.75;
+}
+
+.element-card.is-favorite::after {
+  content: "★";
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.detail__actions .btn {
+  min-height: 36px;
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* ============================================================
+   비교 모드
+   ============================================================ */
+.compare-tray {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
+.compare-tray__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.compare-tray__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  font-size: var(--text-sm);
+  background: #eef2ff;
+  border-radius: 999px;
+}
+
+.compare-chip__symbol {
+  font-weight: 700;
+}
+
+.compare-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.compare-chip__remove:hover {
+  background: #c7d2fe;
+}
+
+.compare-dialog {
+  width: min(720px, calc(100vw - 32px));
+}
+
+.compare-dialog__content {
+  max-height: 65dvh;
+  overflow-y: auto;
+}
+
+.compare__header {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.compare__element {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-2);
+  text-align: center;
+  background: #f9fafb;
+  border-radius: var(--radius-button);
+}
+
+.compare__symbol {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.compare__name {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.compare__bohr {
+  width: 100%;
+  max-width: 120px;
+}
+
+.compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.compare__table th,
+.compare__table td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.compare__table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+}
+
+.compare__table tbody th {
+  width: 22%;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* ============================================================
+   필터
+   ============================================================ */
+.filters {
+  margin-bottom: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
+.filters__summary {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filters__count {
+  margin-left: var(--space-2);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.filters__body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.filters__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filters__group legend {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.filters__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.filter-chip {
+  min-height: 30px;
+  padding: 2px 10px;
+  font-size: var(--text-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+}
+
+.filter-chip[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.filters__select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.filters__select select {
+  min-height: 36px;
+  padding: 2px 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-button);
+}
+
+.filter-empty {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ============================================================
+   퀴즈 확장
+   ============================================================ */
+.quiz__name {
+  margin: var(--space-2) 0;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.quiz-symbol-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.quiz-symbol-input {
+  width: 8em;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  text-align: center;
+  text-transform: capitalize;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-button);
+}
+
+/* ============================================================
+   교사 모드 · 학습지
+   ============================================================ */
+.teacher-dialog {
+  width: min(1100px, calc(100vw - 24px));
+}
+
+.teacher-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
+.teacher-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.teacher-preview {
+  max-height: 50dvh;
+  overflow: auto;
+  padding: var(--space-2);
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+}
+
+.worksheet__table {
+  min-width: 640px;
+}
+
+.worksheet-cell {
+  flex-direction: column;
+  gap: 0;
+  aspect-ratio: auto;
+  min-height: 40px;
+  background: #ffffff;
+  border: 1px solid var(--color-border-strong);
+  cursor: default;
+}
+
+.worksheet-cell:hover {
+  filter: none;
+}
+
+.worksheet-cell .element-cell__number {
+  top: 1px;
+  left: 2px;
+  font-size: 7px;
+}
+
+.worksheet-cell .element-cell__symbol {
+  font-size: clamp(10px, 1.1vw, 16px);
+}
+
+.worksheet__name {
+  font-size: clamp(6px, 0.65vw, 9px);
+  line-height: 1.1;
+  color: var(--color-text-muted);
+}
+
+.worksheet--hide-symbol .element-cell__symbol,
+.worksheet--hide-name .worksheet__name,
+.worksheet--hide-number .element-cell__number {
+  visibility: hidden;
+}
+
+.answer-key__title {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.answer-key__list {
+  columns: 4 160px;
+  column-gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.answer-key__list li {
+  break-inside: avoid;
+  padding: 1px 0;
+}
+
+.print-area {
+  display: none;
+}
+
+.app-footer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* ============================================================
    모션 감소
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
@@ -1204,5 +1579,86 @@ dialog::backdrop {
 @media (min-width: 1200px) {
   .shell {
     padding: var(--space-5);
+  }
+}
+
+/* ============================================================
+   인쇄 (교사 모드 학습지)
+   ============================================================ */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  body > *:not(.print-area) {
+    display: none !important;
+  }
+
+  .print-area {
+    display: block;
+  }
+
+  .print-title {
+    margin-bottom: 2mm;
+    font-size: 16pt;
+  }
+
+  .print-meta {
+    margin-bottom: 4mm;
+    font-size: 10pt;
+  }
+
+  .print-area .periodic-table {
+    grid-template-columns: repeat(18, minmax(0, 1fr));
+    gap: 1px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .print-area .periodic-table__row {
+    gap: 1px;
+  }
+
+  .print-area .element-cell {
+    aspect-ratio: auto;
+    min-height: 11mm;
+    background: #ffffff !important;
+    border: 1px solid #9ca3af;
+    border-radius: 0;
+  }
+
+  .print-area .element-cell--placeholder {
+    font-size: 5pt;
+    border-style: dashed;
+  }
+
+  .print-area .element-cell__number {
+    font-size: 5pt;
+  }
+
+  .print-area .element-cell__symbol {
+    font-size: 8pt;
+  }
+
+  .print-area .worksheet__name {
+    font-size: 5pt;
+  }
+
+  .print-area .answer-key {
+    break-before: page;
+  }
+
+  .print-area .answer-key__title {
+    font-size: 12pt;
+  }
+
+  .print-area .answer-key__list {
+    columns: 5;
+    font-size: 7pt;
   }
 }

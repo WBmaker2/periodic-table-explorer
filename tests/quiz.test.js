@@ -95,7 +95,7 @@ test('건너뛰기는 오답으로 기록된다', () => {
   let s = session();
   s = submitAnswer(s, null);
   assert.equal(s.answers[0].skipped, true);
-  assert.equal(s.answers[0].pickedZ, null);
+  assert.equal(s.answers[0].picked, null);
   assert.equal(s.answers[0].correct, false);
   assert.equal(s.score, 0);
   assert.equal(s.combo, 0);
@@ -122,6 +122,57 @@ test('다음 문제로 이동하고 마지막에는 finished가 된다', () => {
   }
   assert.equal(s.status, 'finished');
   assert.equal(s.finishedAt, 209);
+});
+
+test('이름→기호 문제는 기호를 정답으로 가진다', () => {
+  const s = session('name-to-symbol');
+  for (const question of s.questions) {
+    assert.equal(question.answerType, 'symbol');
+    assert.equal(question.answer, ELEMENT_BY_NUMBER.get(question.z).symbol);
+    assert.equal(question.options, undefined);
+    assert.ok(question.nameKo);
+  }
+});
+
+test('이름→기호 채점은 대소문자를 무시한다', () => {
+  let s = session('name-to-symbol');
+  const symbol = s.questions[0].answer;
+  s = submitAnswer(s, symbol.toLowerCase());
+  assert.equal(s.answers[0].correct, true);
+  assert.equal(s.score, 12);
+});
+
+test('틀린 기호는 오답 처리된다', () => {
+  let s = session('name-to-symbol');
+  const wrong = s.questions[0].answer === 'H' ? 'He' : 'H';
+  s = submitAnswer(s, wrong);
+  assert.equal(s.answers[0].correct, false);
+});
+
+test('빈 문자열 입력도 건너뛰기로 기록된다', () => {
+  let s = session('name-to-symbol');
+  s = submitAnswer(s, '');
+  assert.equal(s.answers[0].skipped, true);
+  assert.equal(s.answers[0].picked, null);
+});
+
+test('껍질 수 문제는 1~7 사이의 중복 없는 선택지 4개와 정답을 포함한다', () => {
+  const s = session('shell-count');
+  for (const question of s.questions) {
+    assert.equal(question.answerType, 'number');
+    assert.equal(question.options.length, 4);
+    assert.equal(new Set(question.options).size, 4);
+    assert.ok(question.options.includes(question.answer));
+    assert.ok(question.options.every((n) => n >= 1 && n <= 7));
+    assert.equal(question.answer, ELEMENT_BY_NUMBER.get(question.z).shells.length);
+  }
+});
+
+test('껍질 수 채점', () => {
+  let s = session('shell-count');
+  s = submitAnswer(s, s.questions[0].answer);
+  assert.equal(s.answers[0].correct, true);
+  assert.equal(s.score, 12);
 });
 
 test('결과 요약이 정답률과 만점을 계산한다', () => {

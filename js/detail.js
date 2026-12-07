@@ -86,9 +86,9 @@ function placeLabel(element) {
  * 상세 패널/시트 내용을 렌더링한다. 데스크톱 패널과 모바일 시트가 같은 함수를 쓴다.
  * @param {object} element
  * @param {HTMLElement} container
- * @param {{ animate?: boolean }} options
+ * @param {{ animate?: boolean, favorite?: boolean, compare?: boolean }} options
  */
-export function renderDetail(element, container, { animate = true } = {}) {
+export function renderDetail(element, container, { animate = true, favorite = false, compare = false } = {}) {
   const category = CATEGORIES[element.category];
 
   const root = make('div', 'detail');
@@ -147,6 +147,21 @@ export function renderDetail(element, container, { animate = true } = {}) {
   }
   facts.append(uses);
 
+  const actions = make('div', 'detail__actions');
+
+  const favoriteButton = make('button', 'btn btn--quiet', favorite ? '★ 즐겨찾기' : '☆ 즐겨찾기');
+  favoriteButton.type = 'button';
+  favoriteButton.dataset.action = 'toggle-favorite';
+  favoriteButton.setAttribute('aria-pressed', String(favorite));
+
+  const compareButton = make('button', 'btn btn--quiet', compare ? '비교에서 빼기' : '비교에 추가');
+  compareButton.type = 'button';
+  compareButton.dataset.action = 'toggle-compare';
+  compareButton.setAttribute('aria-pressed', String(compare));
+
+  actions.append(favoriteButton, compareButton);
+  facts.append(actions);
+
   const toggle = make('button', 'btn btn--quiet detail__toggle', '전자 껍질 회전');
   toggle.type = 'button';
   toggle.dataset.action = 'toggle-animation';
@@ -162,5 +177,76 @@ export function renderDetail(element, container, { animate = true } = {}) {
 
   body.append(bohrBox, facts);
   root.append(top, badges, body);
+  container.replaceChildren(root);
+}
+
+/** 두 원소를 나란히 비교할 속성 행을 만든다. */
+export function comparisonRows(a, b) {
+  const mass = (element) => `${element.mass}${element.massIsApprox ? '*' : ''}`;
+  const state = (element) => `${STATE_LABELS[element.stateAtRoom]}${element.statePredicted ? ' (예측)' : ''}`;
+  const shells = (element) => element.shells.map((count, index) => `${SHELL_NAMES[index]} ${count}`).join(' · ');
+
+  const rows = [
+    ['원자번호', a.atomicNumber, b.atomicNumber],
+    ['기호', a.symbol, b.symbol],
+    ['한국어 이름', a.nameKo, b.nameKo],
+    ['영문 이름', a.name, b.name],
+    ['질량', mass(a), mass(b)],
+    ['분류', CATEGORIES[a.category].label, CATEGORIES[b.category].label],
+    ['족·주기', placeLabel(a), placeLabel(b)],
+    ['상온 상태', state(a), state(b)],
+    ['전자 껍질', shells(a), shells(b)],
+    ['전자 배치', formatElectronConfig(a.electronConfig), formatElectronConfig(b.electronConfig)],
+    ['발견', a.discoveredBy, b.discoveredBy],
+    ['주요 용도', a.usesKo.join(', '), b.usesKo.join(', ')],
+    ['한 줄 설명', a.summaryKo, b.summaryKo]
+  ];
+
+  return rows.map(([label, left, right]) => ({ label, a: String(left), b: String(right) }));
+}
+
+/** 비교 대화상자 내용을 렌더링한다. */
+export function renderComparison(a, b, container) {
+  const root = make('div', 'compare');
+
+  const header = make('div', 'compare__header');
+  for (const element of [a, b]) {
+    const box = make('div', 'compare__element');
+    box.append(make('span', 'compare__symbol', element.symbol));
+    box.append(make('p', 'compare__name', `${element.nameKo} (${element.name})`));
+    const bohr = make('div', 'compare__bohr');
+    bohr.innerHTML = createBohrSvg(element, { animate: false });
+    box.append(bohr);
+    header.append(box);
+  }
+
+  const table = document.createElement('table');
+  table.className = 'compare__table';
+
+  const caption = document.createElement('caption');
+  caption.className = 'sr-only';
+  caption.textContent = `${a.nameKo}와 ${b.nameKo} 속성 비교`;
+  table.append(caption);
+
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  for (const [text, scope] of [['속성', 'col'], [a.symbol, 'col'], [b.symbol, 'col']]) {
+    const th = make('th', null, text);
+    th.scope = scope;
+    headRow.append(th);
+  }
+  thead.append(headRow);
+
+  const tbody = document.createElement('tbody');
+  for (const row of comparisonRows(a, b)) {
+    const tr = document.createElement('tr');
+    const th = make('th', null, row.label);
+    th.scope = 'row';
+    tr.append(th, make('td', null, row.a), make('td', null, row.b));
+    tbody.append(tr);
+  }
+
+  table.append(thead, tbody);
+  root.append(header, table);
   container.replaceChildren(root);
 }
