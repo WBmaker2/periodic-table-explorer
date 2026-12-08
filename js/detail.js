@@ -159,7 +159,11 @@ export function renderDetail(element, container, { animate = true, favorite = fa
   compareButton.dataset.action = 'toggle-compare';
   compareButton.setAttribute('aria-pressed', String(compare));
 
-  actions.append(favoriteButton, compareButton);
+  const copyButton = make('button', 'btn btn--quiet', '링크 복사');
+  copyButton.type = 'button';
+  copyButton.dataset.action = 'copy-link';
+
+  actions.append(favoriteButton, compareButton, copyButton);
   facts.append(actions);
 
   const toggle = make('button', 'btn btn--quiet detail__toggle', '전자 껍질 회전');

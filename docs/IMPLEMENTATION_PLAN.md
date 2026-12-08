@@ -93,6 +93,7 @@ periodic-table-explorer/
 │   ├── table.js                  # 위치 계산(순수) + 표·카드 렌더링
 │   ├── detail.js                 # 상세 패널 + createBohrSvg()(순수)
 │   ├── search.js                 # 검색 정규화·랭킹(순수) + 검색 UI
+│   ├── url-state.js              # 검색·필터·선택 원소를 URL로 주고받기
 │   ├── quiz.js                   # 퀴즈 엔진(순수) + 퀴즈 UI
 │   └── storage.js                # createStore()(순수) + 기본 localStorage
 ├── tests/

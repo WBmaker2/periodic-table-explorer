@@ -11,6 +11,7 @@ import { findReaction, suggestReactions } from './reactions.js';
 import { normalizeQuery, searchElements } from './search.js';
 import { createStore } from './storage.js';
 import { getDiscoveryEntries, groupByEra } from './timeline.js';
+import { buildUrlState, parseUrlState } from './url-state.js';
 import { applyCategoryColors, mountCards, mountTable, renderAnswerKey, renderLegend, renderWorksheet } from './table.js';
 
 const state = {
@@ -23,8 +24,31 @@ const state = {
   quiz: null,
   quizMode: 'symbol-to-name',
   quizOutcome: null,
-  compare: []
+  compare: [],
+  urlReady: false
 };
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
 
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -112,6 +136,16 @@ function setupSearch({ table, mobileQuery, openDetail, applyFilters }) {
     updateSearch();
   }
 
+  function setQuery(value, { openList = true } = {}) {
+    input.value = value;
+    updateSearch();
+
+    if (!openList) {
+      list.hidden = true;
+      setExpanded(false);
+    }
+  }
+
   input.addEventListener('compositionstart', () => { composing = true; });
   input.addEventListener('compositionend', () => {
     composing = false;
@@ -125,6 +159,10 @@ function setupSearch({ table, mobileQuery, openDetail, applyFilters }) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       if (results.length === 0) return;
       event.preventDefault();
+      if (list.hidden) {
+        list.hidden = false;
+        setExpanded(true);
+      }
       const max = Math.min(results.length, 8) - 1;
       activeIndex = event.key === 'ArrowDown'
         ? Math.min(activeIndex + 1, max)
@@ -172,6 +210,8 @@ function setupSearch({ table, mobileQuery, openDetail, applyFilters }) {
       setExpanded(false);
     }
   });
+
+  return { setQuery };
 }
 
 function setupFilters({ applyFilters }) {
@@ -1012,6 +1052,19 @@ export function boot() {
   const store = createStore();
   const saved = store.getState();
 
+  const initialUrl = parseUrlState(window.location.search, {
+    categoryKeys: CATEGORY_ORDER,
+    stateKeys: Object.keys(STATE_LABELS),
+    kindKeys: ['metal', 'metalloid', 'nonmetal']
+  });
+
+  state.filters = {
+    categories: new Set(initialUrl.categories),
+    states: new Set(initialUrl.states),
+    kinds: new Set(initialUrl.kinds),
+    group: initialUrl.group
+  };
+  state.favoriteOnly = initialUrl.favoriteOnly;
   state.animate = !reducedMotionQuery.matches && saved.settings.animation;
 
   setupTheme({ store });
@@ -1079,15 +1132,40 @@ export function boot() {
     if (count) count.textContent = active ? `표시 ${matched.size} / 118` : '';
 
     const empty = document.getElementById('filter-empty');
-    if (!empty) return;
-    if (state.favoriteOnly && favorites.size === 0) {
-      empty.textContent = '즐겨찾기한 원소가 없습니다. 원소를 열고 ☆를 눌러 보세요.';
-      empty.hidden = false;
-    } else if (active && matched.size === 0) {
-      empty.textContent = '조건에 맞는 원소가 없습니다. 필터를 초기화해 보세요.';
-      empty.hidden = false;
-    } else {
-      empty.hidden = true;
+    if (empty) {
+      if (state.favoriteOnly && favorites.size === 0) {
+        empty.textContent = '즐겨찾기한 원소가 없습니다. 원소를 열고 ☆를 눌러 보세요.';
+        empty.hidden = false;
+      } else if (active && matched.size === 0) {
+        empty.textContent = '조건에 맞는 원소가 없습니다. 필터를 초기화해 보세요.';
+        empty.hidden = false;
+      } else {
+        empty.hidden = true;
+      }
+    }
+
+    syncUrl();
+  }
+
+  function syncUrl() {
+    if (!state.urlReady) return;
+
+    const query = document.getElementById('search-input')?.value ?? '';
+    const selected = state.selectedZ == null ? null : ELEMENT_BY_NUMBER.get(state.selectedZ)?.symbol ?? null;
+    const search = buildUrlState({
+      q: query,
+      element: selected,
+      categories: [...state.filters.categories],
+      states: [...state.filters.states],
+      kinds: [...state.filters.kinds],
+      group: state.filters.group,
+      favoriteOnly: state.favoriteOnly
+    });
+
+    try {
+      history.replaceState(null, '', `${location.pathname}${search ? `?${search}` : ''}${location.hash}`);
+    } catch {
+      // file:// 등 히스토리 API를 쓸 수 없는 환경은 무시한다.
     }
   }
 
@@ -1122,6 +1200,8 @@ export function boot() {
       panel.hidden = false;
       renderDetail(element, panel, detailOptions);
     }
+
+    syncUrl();
   }
 
   function closeDetail({ restoreFocus = true } = {}) {
@@ -1178,6 +1258,13 @@ export function boot() {
     }
 
     if (target.dataset.action === 'close-detail') closeDetail();
+
+    if (target.dataset.action === 'copy-link') {
+      copyText(location.href).then((ok) => {
+        target.textContent = ok ? '링크 복사됨' : '복사 실패';
+        setTimeout(() => { target.textContent = '링크 복사'; }, 2000);
+      });
+    }
   };
 
   panel.addEventListener('click', onDetailAction);
@@ -1216,7 +1303,20 @@ export function boot() {
   });
 
   setupFilters({ applyFilters });
-  setupSearch({ table, mobileQuery, openDetail, applyFilters });
+  const searchApi = setupSearch({ table, mobileQuery, openDetail, applyFilters });
+
+  if (initialUrl.q) searchApi?.setQuery(initialUrl.q, { openList: false });
+  applyFilters();
+
+  if (initialUrl.element) {
+    const element = ELEMENT_BY_SYMBOL.get(initialUrl.element)
+      ?? ELEMENTS.find((item) => item.symbol.toLowerCase() === initialUrl.element.toLowerCase());
+    if (element) openDetail(element.atomicNumber, { focus: false });
+  }
+
+  state.urlReady = true;
+  syncUrl();
+
   setupQuiz({ store, closeDetail });
   setupReactions();
   setupTimeline({

@@ -16,6 +16,7 @@
 - **반응 시연**: 원소 2개를 고르면 큐레이션한 대표 화학 반응식(균형 검증됨)을 보여 줌
 - **발견 연표**: 118개 원소를 대표 발견 연도 순으로 시대별로 묶어 보여 주고, 항목을 누르면 상세로 이동
 - **교사 모드**: 기호/이름/원자번호를 숨긴 인쇄용 빈칸 주기율표와 정답지
+- **공유 링크**: 검색어·필터·선택한 원소가 주소에 담겨 같은 화면을 링크로 공유
 - **테마**: 시스템 설정을 따르거나 라이트·다크 모드를 선택
 - **오프라인 지원(PWA)**: 첫 방문 후 인터넷 없이도 열 수 있고, 지원 브라우저에서 앱으로 설치 가능
 - **저장**: 탐구한 원소, 즐겨찾기, 퀴즈 최고 점수, 플레이 횟수, 테마를 브라우저에 저장
@@ -51,6 +52,7 @@ npm test
 | `tests/reactions.test.js` | 반응식 원자 수 균형·원소 쌍 조회 |
 | `tests/timeline.test.js` | 발견 연도 완전성·정렬·시대 묶기 |
 | `tests/storage.test.js` | localStorage 저장·복구·폴백 |
+| `tests/url-state.test.js` | URL 상태 파싱·생성·왕복 |
 | `tests/pwa.test.js` | 매니페스트·아이콘·서비스 워커 캐시 목록 |
 | `tests/smoke.test.js` | HTML 골격·모듈 로드 |
 
@@ -73,6 +75,7 @@ js/search.js          검색 정규화·랭킹
 js/filters.js         필터 조합·성질 분류
 js/reactions.js       반응 조회
 js/timeline.js        발견 연표 정렬·시대 묶기
+js/url-state.js       검색·필터·선택 원소 URL 상태
 js/quiz.js            퀴즈 엔진
 js/storage.js         localStorage 저장소
 tests/                node:test 단위 테스트
