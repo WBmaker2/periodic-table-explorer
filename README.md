@@ -17,6 +17,7 @@
 - **발견 연표**: 118개 원소를 대표 발견 연도 순으로 시대별로 묶어 보여 주고, 항목을 누르면 상세로 이동
 - **교사 모드**: 기호/이름/원자번호를 숨긴 인쇄용 빈칸 주기율표와 정답지
 - **테마**: 시스템 설정을 따르거나 라이트·다크 모드를 선택
+- **오프라인 지원(PWA)**: 첫 방문 후 인터넷 없이도 열 수 있고, 지원 브라우저에서 앱으로 설치 가능
 - **저장**: 탐구한 원소, 즐겨찾기, 퀴즈 최고 점수, 플레이 횟수, 테마를 브라우저에 저장
 
 ## 실행
@@ -50,6 +51,7 @@ npm test
 | `tests/reactions.test.js` | 반응식 원자 수 균형·원소 쌍 조회 |
 | `tests/timeline.test.js` | 발견 연도 완전성·정렬·시대 묶기 |
 | `tests/storage.test.js` | localStorage 저장·복구·폴백 |
+| `tests/pwa.test.js` | 매니페스트·아이콘·서비스 워커 캐시 목록 |
 | `tests/smoke.test.js` | HTML 골격·모듈 로드 |
 
 ## 파일 구조
@@ -57,6 +59,9 @@ npm test
 ```text
 index.html            화면 골격
 styles.css            디자인 토큰과 모든 스타일
+manifest.webmanifest  앱 설치 정보
+service-worker.js     오프라인 캐시
+icons/                앱 아이콘(SVG 원본 + PNG)
 data/elements.js      118개 원소 데이터, 분류 상수
 data/reactions.js     큐레이션한 대표 반응식
 data/timeline.js      원소 발견 연도

@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "주기율표 탐구",
+  "short_name": "주기율표",
+  "description": "118개 원소를 탐구하고 전자 껍질 애니메이션과 퀴즈로 익히는 인터랙티브 주기율표",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#2563eb",
+  "categories": ["education", "science"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

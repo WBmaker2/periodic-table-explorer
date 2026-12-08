@@ -968,6 +968,16 @@ function setupTeacher() {
   });
 }
 
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+      console.warn('서비스 워커를 등록하지 못했습니다.', error);
+    });
+  });
+}
+
 function setupUpdates() {
   const button = document.getElementById('updates-button');
   const dialog = document.getElementById('updates-dialog');
@@ -1216,6 +1226,7 @@ export function boot() {
   });
   setupTeacher();
   setupUpdates();
+  setupServiceWorker();
 }
 
 if (typeof document !== 'undefined') {
