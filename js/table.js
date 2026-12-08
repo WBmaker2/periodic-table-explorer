@@ -1,13 +1,14 @@
 // table.js: 주기율표 위치 계산(순수 함수)과 표·카드·범례 렌더링.
 
-import { CATEGORIES, CATEGORY_ORDER, ELEMENTS, ELEMENT_BY_NUMBER, STATE_LABELS } from '../data/elements.js';
+import { CATEGORIES, CATEGORY_ORDER, ELEMENTS, ELEMENT_BY_NUMBER } from '../data/elements.js';
+import { categoryLabel, elementName, stateLabel, t } from './i18n.js';
 
 const ROWS = 9;
 const COLS = 18;
 
 const SERIES = [
-  { key: 'lanthanide', name: '란타넘족', start: 57, end: 71, row: 8, placeholderRow: 6, label: '57-71' },
-  { key: 'actinide', name: '악티넘족', start: 89, end: 103, row: 9, placeholderRow: 7, label: '89-103' }
+  { key: 'lanthanide', category: 'lanthanide', start: 57, end: 71, row: 8, placeholderRow: 6, label: '57-71' },
+  { key: 'actinide', category: 'actinide', start: 89, end: 103, row: 9, placeholderRow: 7, label: '89-103' }
 ];
 
 const key = (row, col) => `${row}:${col}`;
@@ -38,7 +39,7 @@ function buildLayout() {
     map.set(key(series.placeholderRow, 3), {
       kind: 'placeholder',
       series: series.key,
-      name: series.name,
+      category: series.category,
       label: series.label,
       row: series.placeholderRow,
       col: 3
@@ -136,7 +137,7 @@ export function renderLegend(container) {
     swatch.style.background = `var(--cat-${category})`;
     swatch.setAttribute('aria-hidden', 'true');
 
-    item.append(swatch, CATEGORIES[category].label);
+    item.append(swatch, categoryLabel(category));
     container.append(item);
   }
 }
@@ -183,7 +184,7 @@ export function mountTable(container, { onSelect, onSeriesSelect, tooltip = null
       if (cell.kind === 'placeholder') {
         el.classList.add('element-cell--placeholder');
         el.dataset.series = cell.series;
-        el.setAttribute('aria-label', `${cell.name}, 원소 번호 ${cell.label}, 아래 별도 행에 표시`);
+        el.setAttribute('aria-label', t('table.seriesPlaceholder', { name: categoryLabel(cell.category), range: cell.label }));
         el.textContent = cell.label;
       } else {
         const element = ELEMENT_BY_NUMBER.get(cell.z);
@@ -226,7 +227,7 @@ export function mountTable(container, { onSelect, onSeriesSelect, tooltip = null
   function showTooltip(cell) {
     if (!tooltip || !cell || cell.classList.contains('element-cell--placeholder')) return;
     const element = ELEMENT_BY_NUMBER.get(Number(cell.dataset.z));
-    tooltip.textContent = `${element.nameKo} (${element.symbol}) · ${CATEGORIES[element.category].label}`;
+    tooltip.textContent = `${elementName(element)} (${element.symbol}) · ${categoryLabel(element.category)}`;
     tooltip.hidden = false;
 
     const rect = cell.getBoundingClientRect();
@@ -338,6 +339,22 @@ export function mountTable(container, { onSelect, onSeriesSelect, tooltip = null
         cell.classList.toggle('is-favorite', set.has(Number(cell.dataset.z)));
       }
     },
+    setTrend(trend) {
+      for (const cell of container.querySelectorAll('.element-cell[data-z]')) {
+        const element = ELEMENT_BY_NUMBER.get(Number(cell.dataset.z));
+        const base = elementLabel(element);
+
+        if (!trend) {
+          cell.style.background = `var(--cat-${element.category})`;
+          cell.setAttribute('aria-label', base);
+          continue;
+        }
+
+        const value = trend.getValue(element);
+        cell.style.background = trend.getColor(element);
+        cell.setAttribute('aria-label', `${base}, ${trend.label} ${trend.format(value)}`);
+      }
+    },
     destroy() {
       ac.abort();
       hideTooltip();
@@ -372,13 +389,17 @@ export function mountCards(container, { onSelect } = {}) {
 
     const name = document.createElement('span');
     name.className = 'element-card__name';
-    name.textContent = element.nameKo;
+    name.textContent = elementName(element);
 
     const meta = document.createElement('span');
     meta.className = 'element-card__meta';
-    meta.textContent = `${CATEGORIES[element.category].label} · ${STATE_LABELS[element.stateAtRoom]}`;
+    meta.textContent = `${categoryLabel(element.category)} · ${stateLabel(element.stateAtRoom)}`;
 
-    card.append(number, symbol, name, meta);
+    const trend = document.createElement('span');
+    trend.className = 'element-card__trend';
+    trend.hidden = true;
+
+    card.append(number, symbol, name, meta, trend);
     fragment.append(card);
   }
 
@@ -406,6 +427,26 @@ export function mountCards(container, { onSelect } = {}) {
         card.classList.toggle('is-favorite', set.has(Number(card.dataset.z)));
       }
     },
+    setTrend(trend) {
+      for (const card of container.querySelectorAll('.element-card')) {
+        const element = ELEMENT_BY_NUMBER.get(Number(card.dataset.z));
+        const base = elementLabel(element);
+        const badge = card.querySelector('.element-card__trend');
+
+        if (!trend) {
+          card.style.setProperty('--card-color', `var(--cat-${element.category})`);
+          card.setAttribute('aria-label', base);
+          badge.hidden = true;
+          continue;
+        }
+
+        const value = trend.getValue(element);
+        card.style.setProperty('--card-color', trend.getColor(element));
+        card.setAttribute('aria-label', `${base}, ${trend.label} ${trend.format(value)}`);
+        badge.hidden = false;
+        badge.textContent = `${trend.label} ${trend.format(value)}`;
+      }
+    },
     destroy() {
       ac.abort();
       container.replaceChildren();
@@ -416,9 +457,9 @@ export function mountCards(container, { onSelect } = {}) {
 /**
  * 인쇄용 빈칸 주기율표를 렌더링한다. 상호작용 없는 정적 표다.
  * @param {HTMLElement} container
- * @param {{ hideSymbol?: boolean, hideName?: boolean, hideNumber?: boolean }} options
+ * @param {{ hideSymbol?: boolean, hideName?: boolean, hideNumber?: boolean, hints?: boolean }} options
  */
-export function renderWorksheet(container, { hideSymbol = false, hideName = false, hideNumber = false } = {}) {
+export function renderWorksheet(container, { hideSymbol = false, hideName = false, hideNumber = false, hints = false } = {}) {
   if (!container) return;
 
   container.replaceChildren();
@@ -426,7 +467,8 @@ export function renderWorksheet(container, { hideSymbol = false, hideName = fals
     'worksheet',
     hideSymbol ? 'worksheet--hide-symbol' : '',
     hideName ? 'worksheet--hide-name' : '',
-    hideNumber ? 'worksheet--hide-number' : ''
+    hideNumber ? 'worksheet--hide-number' : '',
+    hints ? 'worksheet--hints' : ''
   ].filter(Boolean).join(' ');
 
   const cells = new Map();
@@ -441,7 +483,7 @@ export function renderWorksheet(container, { hideSymbol = false, hideName = fals
   const table = document.createElement('div');
   table.className = 'periodic-table worksheet__table';
   table.setAttribute('role', 'img');
-  table.setAttribute('aria-label', '빈칸 주기율표 학습지. 란타넘족과 악티넘족은 아래 두 줄에 있습니다.');
+  table.setAttribute('aria-label', t('teacher.worksheetLabel'));
 
   for (let row = 1; row <= ROWS; row += 1) {
     const rowEl = document.createElement('div');
@@ -460,6 +502,7 @@ export function renderWorksheet(container, { hideSymbol = false, hideName = fals
       } else {
         const { element } = cell;
         el.dataset.z = String(element.atomicNumber);
+        if (hints) el.style.setProperty('--hint-color', `var(--cat-${element.category})`);
 
         const number = document.createElement('span');
         number.className = 'element-cell__number';
@@ -471,7 +514,7 @@ export function renderWorksheet(container, { hideSymbol = false, hideName = fals
 
         const name = document.createElement('span');
         name.className = 'worksheet__name';
-        name.textContent = element.nameKo;
+        name.textContent = elementName(element);
 
         el.append(number, symbol, name);
       }
@@ -492,13 +535,16 @@ export function renderAnswerKey(container) {
 
   const title = document.createElement('h2');
   title.className = 'answer-key__title';
-  title.textContent = '정답';
+  title.textContent = t('teacher.answerKey');
 
   const list = document.createElement('ol');
   list.className = 'answer-key__list';
   for (const element of ELEMENTS) {
+    const place = element.category === 'lanthanide' || element.category === 'actinide'
+      ? t('table.answerSeries', { series: categoryLabel(element.category), period: element.period })
+      : t('table.answerPlace', { group: element.group, period: element.period });
     const item = document.createElement('li');
-    item.textContent = `${element.atomicNumber} ${element.symbol} ${element.nameKo}`;
+    item.textContent = `${element.atomicNumber} ${element.symbol} ${elementName(element)} · ${place}`;
     list.append(item);
   }
 
@@ -507,9 +553,14 @@ export function renderAnswerKey(container) {
 
 /** 셀·카드의 공통 접근성 라벨. */
 export function elementLabel(element) {
-  const category = CATEGORIES[element.category].label;
+  const category = categoryLabel(element.category);
   const place = element.category === 'lanthanide' || element.category === 'actinide'
-    ? `${category}, ${element.period}주기`
-    : `${category}, ${element.group}족 ${element.period}주기`;
-  return `${element.nameKo}, 기호 ${element.symbol}, 원자번호 ${element.atomicNumber}, ${place}`;
+    ? t('table.cellLabelSeries', { category, period: element.period })
+    : t('table.cellLabel', { category, group: element.group, period: element.period });
+  return t('table.cellAria', {
+    name: elementName(element),
+    symbol: element.symbol,
+    z: element.atomicNumber,
+    place
+  });
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CATEGORY_ORDER, STATE_LABELS } from '../data/elements.js';
-import { buildUrlState, parseUrlState } from '../js/url-state.js';
+import { buildQuizShare, buildUrlState, parseQuizShare, parseUrlState } from '../js/url-state.js';
 
 const keys = {
   categoryKeys: CATEGORY_ORDER,
@@ -84,4 +84,13 @@ test('parse와 build가 같은 상태를 유지한다', () => {
 test('특수 문자가 있는 검색어도 왕복한다', () => {
   const query = '100% & #해시, 콤마';
   assert.equal(parseUrlState(`?${buildUrlState({ q: query })}`, keys).q, query);
+});
+
+test('퀴즈 공유 파라미터를 읽고 만든다', () => {
+  const options = { modeKeys: ['symbol-to-name', 'find-element'], rangeKeys: ['all', 'basic'] };
+  assert.deepEqual(parseQuizShare('?quiz=find-element&range=basic', options), { mode: 'find-element', range: 'basic' });
+  assert.deepEqual(parseQuizShare('?quiz=nope&range=everything', options), { mode: null, range: null });
+  assert.deepEqual(parseQuizShare('', options), { mode: null, range: null });
+  assert.equal(buildQuizShare({ mode: 'symbol-to-name', range: 'transition' }), 'quiz=symbol-to-name&range=transition');
+  assert.equal(buildQuizShare({}), '');
 });

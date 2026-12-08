@@ -150,6 +150,16 @@ test('요약·용도 문구가 길이 제한을 지킨다', () => {
   }
 });
 
+test('영어 요약·용도 데이터가 모든 원소에 있다', () => {
+  for (const element of ELEMENTS) {
+    assert.ok(element.summaryEn && element.summaryEn.length <= 90, `${element.symbol} summaryEn ${element.summaryEn?.length}자`);
+    assert.ok(Array.isArray(element.usesEn) && element.usesEn.length >= 2 && element.usesEn.length <= 3, `${element.symbol} usesEn 개수`);
+    for (const use of element.usesEn) {
+      assert.ok(use.length > 0 && use.length <= 20, `${element.symbol} useEn "${use}" ${use.length}자`);
+    }
+  }
+});
+
 test('데이터 파일이 100KB 이하다', () => {
   const bytes = readFileSync(new URL('../data/elements.js', import.meta.url)).byteLength;
   assert.ok(bytes <= 102400, `data/elements.js ${bytes} bytes`);

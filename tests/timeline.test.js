@@ -44,7 +44,7 @@ test('시대 묶기가 모든 항목을 빠짐없이, 순서대로 담는다', (
   const groups = groupByEra(entries);
   assert.equal(groups.reduce((sum, group) => sum + group.entries.length, 0), 118);
   assert.deepEqual(groups.map((group) => group.id), ['ancient', '17c', '18c', '19c', '20c', '21c']);
-  assert.equal(groups[0].label, '고대');
+  assert.equal(groups[0].labelKey, 'timeline.era.ancient');
 
   const flat = groups.flatMap((group) => group.entries.map((entry) => entry.symbol));
   assert.deepEqual(flat, entries.map((entry) => entry.symbol));

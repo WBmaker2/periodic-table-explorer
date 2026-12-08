@@ -175,6 +175,26 @@ test('껍질 수 채점', () => {
   assert.equal(s.score, 12);
 });
 
+test('세션은 전달한 원소 풀 안에서만 출제한다', () => {
+  const pool = ELEMENTS.filter((element) => element.atomicNumber <= 20);
+  const s = createSession({ elements: pool, mode: 'symbol-to-name', rng: mulberry32(3) });
+  assert.equal(s.questions.length, 10);
+  assert.ok(s.questions.every((question) => question.z <= 20));
+});
+
+test('최고 콤보를 기록한다', () => {
+  let s = session();
+  for (let i = 0; i < 3; i += 1) {
+    s = submitAnswer(s, s.questions[s.index].z);
+    s = nextQuestion(s);
+  }
+  const wrong = s.questions[s.index].options.find((z) => z !== s.questions[s.index].z);
+  s = submitAnswer(s, wrong);
+  assert.equal(s.combo, 0);
+  assert.equal(s.bestCombo, 3);
+  assert.equal(getResult(s).bestCombo, 3);
+});
+
 test('결과 요약이 정답률과 만점을 계산한다', () => {
   let s = session();
   s = submitAnswer(s, s.questions[0].z);

@@ -31,6 +31,26 @@ export function parseUrlState(search, { categoryKeys = [], stateKeys = [], kindK
   };
 }
 
+/** 퀴즈 설정 공유 파라미터를 읽는다. 알 수 없는 값은 null. */
+export function parseQuizShare(search, { modeKeys = [], rangeKeys = [] } = {}) {
+  const params = new URLSearchParams(search ?? '');
+  const mode = params.get('quiz');
+  const range = params.get('range');
+
+  return {
+    mode: modeKeys.includes(mode) ? mode : null,
+    range: rangeKeys.includes(range) ? range : null
+  };
+}
+
+/** 퀴즈 모드·범위 공유 링크의 쿼리 문자열. */
+export function buildQuizShare({ mode = null, range = null } = {}) {
+  const params = new URLSearchParams();
+  if (mode) params.set('quiz', mode);
+  if (range) params.set('range', range);
+  return params.toString();
+}
+
 /** 상태를 정규화된 쿼리 문자열로 만든다. 기본값은 생략한다. */
 export function buildUrlState({
   q = '',

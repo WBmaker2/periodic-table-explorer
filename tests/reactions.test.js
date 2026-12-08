@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ELEMENT_BY_SYMBOL } from '../data/elements.js';
 import { REACTIONS } from '../data/reactions.js';
+import { REACTIONS_EN } from '../data/reactions-en.js';
 import { findReaction, suggestReactions } from '../js/reactions.js';
 
 const SUBSCRIPTS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
@@ -66,6 +67,16 @@ test('원소 기호가 실제 원소이고 쌍이 중복되지 않는다', () =>
     assert.ok(reaction.productKo.length > 0, reaction.equation);
     assert.ok(reaction.noteKo.length > 0, reaction.equation);
   }
+});
+
+test('모든 반응에 영어 생성물·설명이 있다', () => {
+  for (const reaction of REACTIONS) {
+    const english = REACTIONS_EN[reaction.equation];
+    assert.ok(english, reaction.equation);
+    assert.ok(english.product.length > 0, reaction.equation);
+    assert.ok(english.note.length > 0, reaction.equation);
+  }
+  assert.equal(Object.keys(REACTIONS_EN).length, REACTIONS.length);
 });
 
 test('두 원소의 반응을 순서와 상관없이 찾는다', () => {

@@ -1,10 +1,20 @@
 // quiz.js: 퀴즈 문제 생성·채점 엔진(순수 함수). UI는 app.js가 조립한다.
 
+import { elementName, t } from './i18n.js';
+
 export const QUIZ_MODES = {
-  'symbol-to-name': { label: '기호 → 이름', description: '원소 기호를 보고 한국어 이름을 고르세요.' },
-  'find-element': { label: '원소 찾기', description: '주기율표에서 해당 원소를 찾아보세요.' },
-  'name-to-symbol': { label: '이름 → 기호', description: '한국어 이름을 보고 원소 기호를 입력하세요.' },
-  'shell-count': { label: '껍질 수 맞히기', description: '원소의 전자 껍질이 몇 개인지 고르세요.' }
+  'symbol-to-name': { labelKey: 'quiz.mode.symbolToName', descriptionKey: 'quiz.mode.symbolToNameDesc' },
+  'find-element': { labelKey: 'quiz.mode.findElement', descriptionKey: 'quiz.mode.findElementDesc' },
+  'name-to-symbol': { labelKey: 'quiz.mode.nameToSymbol', descriptionKey: 'quiz.mode.nameToSymbolDesc' },
+  'shell-count': { labelKey: 'quiz.mode.shellCount', descriptionKey: 'quiz.mode.shellCountDesc' }
+};
+
+// 출제 범위 키. 실제 원소 풀은 화면(app.js)에서 만든다.
+export const QUIZ_RANGES = {
+  all: { label: '전체' },
+  basic: { label: '기본 1~20' },
+  transition: { label: '전이 금속' },
+  favorites: { label: '즐겨찾기' }
 };
 
 function shuffle(array, rng) {
@@ -60,7 +70,7 @@ function makeQuestion(target, mode, elements, rng) {
   if (mode === 'find-element') {
     return {
       ...base,
-      prompt: `원자번호 ${target.atomicNumber}번 원소를 주기율표에서 찾아보세요.`,
+      prompt: t('quiz.prompt.findElement', { z: target.atomicNumber }),
       answerType: 'z'
     };
   }
@@ -68,8 +78,9 @@ function makeQuestion(target, mode, elements, rng) {
   if (mode === 'name-to-symbol') {
     return {
       ...base,
-      prompt: '다음 원소의 기호는?',
+      prompt: t('quiz.prompt.nameToSymbol'),
       nameKo: target.nameKo,
+      name: target.name,
       answerType: 'symbol',
       answer: target.symbol
     };
@@ -78,7 +89,7 @@ function makeQuestion(target, mode, elements, rng) {
   if (mode === 'shell-count') {
     return {
       ...base,
-      prompt: `${target.nameKo}(${target.symbol})의 전자 껍질은 모두 몇 개일까요?`,
+      prompt: t('quiz.prompt.shellCount', { name: elementName(target), symbol: target.symbol }),
       answerType: 'number',
       answer: target.shells.length,
       options: buildNumberOptions(target.shells.length, rng)
@@ -87,7 +98,7 @@ function makeQuestion(target, mode, elements, rng) {
 
   return {
     ...base,
-    prompt: '다음 원소의 이름은?',
+    prompt: t('quiz.prompt.symbolToName'),
     symbol: target.symbol,
     answerType: 'z',
     options: shuffle([target, ...pickDistractors(target, elements, rng)], rng).map((element) => element.atomicNumber)
@@ -108,6 +119,7 @@ export function createSession({ elements, mode, count = 10, rng = Math.random })
     answers: [],
     score: 0,
     combo: 0,
+    bestCombo: 0,
     correctCount: 0,
     status: 'answering',
     finishedAt: null
@@ -140,6 +152,7 @@ export function submitAnswer(session, picked) {
     answers: [...session.answers, { z: question.z, picked: skipped ? null : picked, correct, skipped, gained }],
     score: session.score + gained,
     combo,
+    bestCombo: Math.max(session.bestCombo ?? 0, combo),
     correctCount: session.correctCount + (correct ? 1 : 0),
     status: 'feedback'
   };
@@ -170,6 +183,7 @@ export function getResult(session) {
     score: session.score,
     maxScore: maxScoreFor(total),
     correctCount: session.correctCount,
+    bestCombo: session.bestCombo ?? 0,
     total,
     answered: session.answers.length,
     accuracy: total ? Math.round((session.correctCount / total) * 100) : 0

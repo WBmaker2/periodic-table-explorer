@@ -25,6 +25,45 @@ export const UPDATES = [
       '다크 모드와 테마 선택(시스템·라이트·다크)을 추가했습니다.',
       '인터넷 없이도 열리고 설치할 수 있는 앱(PWA)으로 만들었습니다.',
       '검색·필터·선택한 원소를 주소로 공유하고 복사하는 기능을 추가했습니다.'
+    ],
+    itemsEn: [
+      'Wrote the implementation plan for Periodic Table Explorer.',
+      'Set up the project foundation, shared design tokens, and the update-history modal.',
+      'Prepared data and Korean descriptions for all 118 elements.',
+      'Built the periodic table, element card list, and category legend.',
+      'Added the animated electron-shell view to element details.',
+      'Added search by name, symbol, and atomic number.',
+      'Added two quiz modes: symbol to name, and find the element.',
+      'Saves explored elements and the best quiz score.',
+      'Checked keyboard, screen reader, and mobile layouts.',
+      'Added favorites and a favorites-only view.',
+      'Added filters for category, state, properties, and group.',
+      'Added name-to-symbol and shell-count quiz modes.',
+      'Added a compare mode for two elements side by side.',
+      'Added teacher mode with printable blank tables and an answer key.',
+      'Added a reaction demo showing a representative equation for two elements.',
+      'Added automated atom-balance checks for all 44 reactions.',
+      'Added a timeline of element discoveries by era.',
+      'Added dark mode and theme selection (system, light, dark).',
+      'Turned the app into an installable PWA that works offline.',
+      'Added shareable links for search, filters, and the selected element.'
+    ]
+  },
+  {
+    date: '2026-12-08',
+    items: [
+      '퀴즈에 출제 범위, 원소별 기록, 오답 다시 풀기를 추가했습니다.',
+      '전기 음성도·껍질 수·원자량을 색으로 보는 경향 히트맵을 추가했습니다.',
+      '학습지에 문제 유형, 색 힌트, 정답지 페이지 옵션을 추가했습니다.',
+      '새 버전이 준비되면 업데이트 안내가 표시됩니다.',
+      '한국어/영어 언어 전환을 추가했습니다.'
+    ],
+    itemsEn: [
+      'Added quiz ranges, per-element records, and retry for missed elements.',
+      'Added a periodic-trend heatmap for electronegativity, shells, and mass.',
+      'Added worksheet question types, color hints, and answer-key page options.',
+      'Shows an update notice when a new version is ready.',
+      'Added Korean/English language switching.'
     ]
   }
 ];

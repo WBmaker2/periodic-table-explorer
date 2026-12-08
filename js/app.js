@@ -2,16 +2,19 @@
 // 모든 모듈을 조립하는 진입점이다. DOM 접근은 boot() 안에서만 한다.
 
 import { CATEGORIES, CATEGORY_ORDER, ELEMENTS, ELEMENT_BY_NUMBER, ELEMENT_BY_SYMBOL, STATE_LABELS } from '../data/elements.js';
+import { LANGUAGES } from '../data/i18n.js';
 import { REACTIONS } from '../data/reactions.js';
 import { UPDATES } from '../data/updates.js';
 import { renderComparison, renderDetail } from './detail.js';
 import { createFilters, isFilterActive, matchesFilters, toggleInSet } from './filters.js';
-import { createSession, getResult, isCorrectAnswer, maxScoreFor, nextQuestion, QUIZ_MODES, submitAnswer } from './quiz.js';
-import { findReaction, suggestReactions } from './reactions.js';
+import { applyStaticTranslations, categoryLabel, elementName, getLanguage, setLanguage, stateLabel, t } from './i18n.js';
+import { createSession, getResult, isCorrectAnswer, maxScoreFor, nextQuestion, QUIZ_MODES, QUIZ_RANGES, submitAnswer } from './quiz.js';
+import { findReaction, reactionText, suggestReactions } from './reactions.js';
 import { normalizeQuery, searchElements } from './search.js';
 import { createStore } from './storage.js';
 import { getDiscoveryEntries, groupByEra } from './timeline.js';
-import { buildUrlState, parseUrlState } from './url-state.js';
+import { formatTrendValue, MISSING_COLOR, normalize, TRENDS, trendColor, trendRange } from './trends.js';
+import { buildQuizShare, buildUrlState, parseQuizShare, parseUrlState } from './url-state.js';
 import { applyCategoryColors, mountCards, mountTable, renderAnswerKey, renderLegend, renderWorksheet } from './table.js';
 
 const state = {
@@ -23,8 +26,10 @@ const state = {
   filters: createFilters(),
   quiz: null,
   quizMode: 'symbol-to-name',
+  quizRange: 'all',
   quizOutcome: null,
   compare: [],
+  trend: null,
   urlReady: false
 };
 
@@ -87,11 +92,11 @@ function setupSearch({ table, mobileQuery, openDetail, applyFilters }) {
     list.replaceChildren();
 
     if (results.length === 0) {
-      list.append(make('p', 'search-results__empty', '검색 결과가 없습니다. 이름, 기호, 원자번호로 검색해 보세요.'));
+      list.append(make('p', 'search-results__empty', t('search.empty')));
       return;
     }
 
-    list.append(make('p', 'search-results__count', `검색 결과 ${results.length}개`));
+    list.append(make('p', 'search-results__count', t('search.count', { count: results.length })));
 
     for (const [index, element] of results.slice(0, 8).entries()) {
       const option = make('div', 'search-results__option');
@@ -100,8 +105,8 @@ function setupSearch({ table, mobileQuery, openDetail, applyFilters }) {
       option.setAttribute('aria-selected', String(index === activeIndex));
       option.dataset.z = String(element.atomicNumber);
 
-      const meta = make('span', 'search-results__num', `${element.atomicNumber} · ${CATEGORIES[element.category].label}`);
-      option.append(make('span', 'search-results__symbol', element.symbol), make('span', null, element.nameKo), meta);
+      const meta = make('span', 'search-results__num', `${element.atomicNumber} · ${categoryLabel(element.category)}`);
+      option.append(make('span', 'search-results__symbol', element.symbol), make('span', null, elementName(element)), meta);
       list.append(option);
     }
   }
@@ -222,7 +227,7 @@ function setupFilters({ applyFilters }) {
   const groupSelect = document.createElement('select');
   groupSelect.id = 'filter-group';
 
-  const resetButton = make('button', 'btn btn--quiet', '필터 초기화');
+  const resetButton = make('button', 'btn btn--quiet', t('filter.reset'));
   resetButton.type = 'button';
   resetButton.id = 'filter-reset';
 
@@ -236,35 +241,35 @@ function setupFilters({ applyFilters }) {
   };
 
   const categoryGroup = make('fieldset', 'filters__group');
-  categoryGroup.append(make('legend', null, '분류'));
+  categoryGroup.append(make('legend', null, t('filter.categories')));
   const categoryChips = make('div', 'filters__chips');
   for (const category of CATEGORY_ORDER) {
-    categoryChips.append(chip('category', category, CATEGORIES[category].label));
+    categoryChips.append(chip('category', category, categoryLabel(category)));
   }
   categoryGroup.append(categoryChips);
 
   const stateGroup = make('fieldset', 'filters__group');
-  stateGroup.append(make('legend', null, '상온 상태'));
+  stateGroup.append(make('legend', null, t('filter.states')));
   const stateChips = make('div', 'filters__chips');
-  for (const [value, label] of Object.entries(STATE_LABELS)) {
-    stateChips.append(chip('state', value, label));
+  for (const value of Object.keys(STATE_LABELS)) {
+    stateChips.append(chip('state', value, stateLabel(value)));
   }
   stateGroup.append(stateChips);
 
   const kindGroup = make('fieldset', 'filters__group');
-  kindGroup.append(make('legend', null, '성질'));
+  kindGroup.append(make('legend', null, t('filter.kinds')));
   const kindChips = make('div', 'filters__chips');
-  for (const [value, label] of [['metal', '금속'], ['metalloid', '준금속'], ['nonmetal', '비금속']]) {
-    kindChips.append(chip('kind', value, label));
+  for (const value of ['metal', 'metalloid', 'nonmetal']) {
+    kindChips.append(chip('kind', value, t(`kind.${value}`)));
   }
   kindGroup.append(kindChips);
 
-  const groupLabel = make('label', 'filters__select', '족');
+  const groupLabel = make('label', 'filters__select', t('filter.group'));
   groupSelect.replaceChildren();
   for (const value of ['all', ...Array.from({ length: 18 }, (_, i) => String(i + 1))]) {
     const option = document.createElement('option');
     option.value = value;
-    option.textContent = value === 'all' ? '전체' : `${value}족`;
+    option.textContent = value === 'all' ? t('filter.all') : t('filter.groupOption', { n: value });
     groupSelect.append(option);
   }
   groupLabel.append(groupSelect);
@@ -332,12 +337,12 @@ function setupCompare({ onChange }) {
     for (const z of state.compare) {
       const element = ELEMENT_BY_NUMBER.get(z);
       const chip = make('span', 'compare-chip');
-      chip.append(make('span', 'compare-chip__symbol', element.symbol), make('span', null, element.nameKo));
+      chip.append(make('span', 'compare-chip__symbol', element.symbol), make('span', null, elementName(element)));
 
       const remove = make('button', 'compare-chip__remove', '×');
       remove.type = 'button';
       remove.dataset.remove = String(z);
-      remove.setAttribute('aria-label', `${element.nameKo} 비교에서 빼기`);
+      remove.setAttribute('aria-label', t('compare.removeElement', { name: elementName(element) }));
       chip.append(remove);
       chips.append(chip);
     }
@@ -383,7 +388,7 @@ function setupCompare({ onChange }) {
   };
 }
 
-function setupQuiz({ store, closeDetail }) {
+function setupQuiz({ store, closeDetail, sharedQuiz = null, onShowExplore = null }) {
   const quizScreen = document.getElementById('quiz-screen');
   const exploreScreen = document.getElementById('explore-screen');
   const content = document.getElementById('quiz-content');
@@ -399,6 +404,23 @@ function setupQuiz({ store, closeDetail }) {
   const skipLink = document.querySelector('.skip-link');
 
   let quizTable = null;
+
+  function rangePool(range) {
+    if (range === 'basic') return ELEMENTS.filter((element) => element.atomicNumber <= 20);
+    if (range === 'transition') return ELEMENTS.filter((element) => element.category === 'transition');
+    if (range === 'favorites') {
+      const favorites = new Set(store.getState().favorites);
+      return ELEMENTS.filter((element) => favorites.has(element.atomicNumber));
+    }
+    return ELEMENTS;
+  }
+
+  function weakElements() {
+    return Object.entries(store.getState().stats)
+      .filter(([, value]) => value.wrong > 0)
+      .map(([z]) => Number(z))
+      .filter((z) => ELEMENT_BY_NUMBER.has(z));
+  }
 
   function destroyQuizTable() {
     if (quizTable) {
@@ -429,21 +451,36 @@ function setupQuiz({ store, closeDetail }) {
     progressBar.setAttribute('aria-valuenow', String(answered));
     progressFill.style.width = `${(answered / total) * 100}%`;
     progressText.textContent = `${Math.min(session.index + 1, total)} / ${total}`;
-    scoreText.textContent = `점수 ${session.score} · 콤보 ${session.combo}`;
+    scoreText.textContent = t('quiz.score', { score: session.score, combo: session.combo });
   }
 
   function renderHome() {
     const saved = store.getState();
 
-    const heading = make('h2', 'quiz__title', '퀴즈');
+    const heading = make('h2', 'quiz__title', t('quiz.title'));
     heading.id = 'quiz-title';
     heading.tabIndex = -1;
     content.append(heading);
-    content.append(make('p', 'quiz__lead', '배운 원소를 확인해 보세요. 10문제 한 세트입니다.'));
+    content.append(make('p', 'quiz__lead', t('quiz.lead')));
+
+    const ranges = make('div', 'quiz-ranges');
+    ranges.setAttribute('role', 'group');
+    ranges.setAttribute('aria-label', t('quiz.range'));
+    for (const [range, info] of Object.entries(QUIZ_RANGES)) {
+      const pool = rangePool(range);
+      const button = make('button', 'quiz-range', `${t(`quiz.range.${range}`)} ${pool.length}`);
+      button.type = 'button';
+      button.dataset.action = 'range';
+      button.dataset.range = range;
+      button.setAttribute('aria-pressed', String(state.quizRange === range));
+      button.disabled = pool.length === 0;
+      ranges.append(button);
+    }
+    content.append(ranges);
 
     const modes = make('div', 'quiz-modes');
     modes.setAttribute('role', 'group');
-    modes.setAttribute('aria-label', '퀴즈 종류');
+    modes.setAttribute('aria-label', t('quiz.modeGroup'));
 
     for (const [mode, info] of Object.entries(QUIZ_MODES)) {
       const button = make('button', 'quiz-mode');
@@ -451,22 +488,37 @@ function setupQuiz({ store, closeDetail }) {
       button.dataset.action = 'mode';
       button.dataset.mode = mode;
       button.setAttribute('aria-pressed', String(state.quizMode === mode));
-      button.append(make('strong', null, info.label), make('span', 'quiz-mode__desc', info.description));
+      button.append(make('strong', null, t(info.labelKey)), make('span', 'quiz-mode__desc', t(info.descriptionKey)));
       modes.append(button);
     }
     content.append(modes);
 
-    content.append(make('p', 'quiz__stats', `최고 점수 ${saved.quiz.highScore} / ${maxScoreFor(10)} · 플레이 ${saved.quiz.plays}회`));
+    content.append(make('p', 'quiz__stats', t('quiz.stats', { high: saved.quiz.highScore, max: maxScoreFor(10), plays: saved.quiz.plays })));
 
-    const start = make('button', 'btn btn-pulse', '시작하기');
+    const start = make('button', 'btn btn-pulse', t('quiz.start'));
     start.type = 'button';
     start.dataset.action = 'start';
     content.append(start);
+
+    const secondary = make('div', 'quiz__secondary');
+    const weak = weakElements();
+    if (weak.length > 0) {
+      const retry = make('button', 'btn btn--quiet', t('quiz.weak', { count: weak.length }));
+      retry.type = 'button';
+      retry.dataset.action = 'retry-weak';
+      secondary.append(retry);
+    }
+
+    const share = make('button', 'btn btn--quiet', t('quiz.copyLink'));
+    share.type = 'button';
+    share.dataset.action = 'copy-quiz-link';
+    secondary.append(share);
+    content.append(secondary);
   }
 
   function optionLabel(question, value) {
-    if (question.answerType === 'z') return ELEMENT_BY_NUMBER.get(Number(value)).nameKo;
-    if (question.answerType === 'number') return `${value}개`;
+    if (question.answerType === 'z') return elementName(ELEMENT_BY_NUMBER.get(Number(value)));
+    if (question.answerType === 'number') return t('quiz.shellOption', { count: value });
     return String(value);
   }
 
@@ -494,20 +546,20 @@ function setupQuiz({ store, closeDetail }) {
   }
 
   function renderSkip() {
-    const skip = make('button', 'btn btn--quiet', '건너뛰기');
+    const skip = make('button', 'btn btn--quiet', t('quiz.skip'));
     skip.type = 'button';
     skip.dataset.action = 'skip';
     content.append(skip);
   }
 
   function renderSymbolInput(question, session, answering) {
-    content.append(make('p', 'quiz__name', question.nameKo));
+    content.append(make('p', 'quiz__name', elementName(question)));
 
     const form = document.createElement('form');
     form.className = 'quiz-symbol-form';
     form.dataset.mode = 'symbol';
 
-    const label = make('label', 'sr-only', '원소 기호 입력');
+    const label = make('label', 'sr-only', t('quiz.symbolLabel'));
     label.htmlFor = 'symbol-input';
 
     const input = document.createElement('input');
@@ -519,7 +571,7 @@ function setupQuiz({ store, closeDetail }) {
     input.autocapitalize = 'characters';
     input.spellcheck = false;
 
-    const submit = make('button', 'btn', '제출');
+    const submit = make('button', 'btn', t('quiz.submit'));
     submit.type = 'submit';
 
     if (!answering) {
@@ -579,15 +631,17 @@ function setupQuiz({ store, closeDetail }) {
     icon.setAttribute('aria-hidden', 'true');
 
     let message;
-    if (answer.correct) message = `정답! +${answer.gained}점`;
-    else {
-      const prefix = answer.skipped ? '건너뛰었습니다. ' : '오답. ';
-      if (question.mode === 'name-to-symbol') message = `${prefix}정답은 ${question.answer}입니다.`;
-      else if (question.mode === 'shell-count') message = `${prefix}정답은 ${question.answer}개입니다.`;
-      else message = `${prefix}정답은 ${target.nameKo}(${target.symbol})입니다.`;
+    if (answer.correct) {
+      message = t('quiz.correct', { gained: answer.gained });
+    } else if (question.mode === 'name-to-symbol') {
+      message = t(answer.skipped ? 'quiz.skippedSymbol' : 'quiz.wrongSymbol', { symbol: question.answer });
+    } else if (question.mode === 'shell-count') {
+      message = t(answer.skipped ? 'quiz.skippedNumber' : 'quiz.wrongNumber', { count: question.answer });
+    } else {
+      message = t(answer.skipped ? 'quiz.skippedZ' : 'quiz.wrongZ', { name: elementName(target), symbol: target.symbol });
     }
 
-    const next = make('button', 'btn btn-pulse', session.index === session.questions.length - 1 ? '결과 보기' : '다음 문제');
+    const next = make('button', 'btn btn-pulse', t(session.index === session.questions.length - 1 ? 'quiz.seeResults' : 'quiz.next'));
     next.type = 'button';
     next.id = 'quiz-next';
     next.dataset.action = 'next';
@@ -600,47 +654,71 @@ function setupQuiz({ store, closeDetail }) {
     const result = getResult(state.quiz);
     const outcome = state.quizOutcome ?? { isHighScore: false, highScore: store.getState().quiz.highScore };
 
-    const heading = make('h2', 'quiz__title', '결과');
+    const heading = make('h2', 'quiz__title', t('quiz.resultTitle'));
     heading.tabIndex = -1;
     content.append(heading);
 
     content.append(make('p', 'quiz-result__score', `${result.score} / ${result.maxScore}`));
-    content.append(make('p', 'quiz__lead', `정답 ${result.correctCount} / ${result.total} · 정답률 ${result.accuracy}%`));
+    content.append(make('p', 'quiz__lead', t('quiz.resultLead', {
+      correct: result.correctCount,
+      total: result.total,
+      accuracy: result.accuracy,
+      bestCombo: result.bestCombo
+    })));
     content.append(make(
       'p',
       outcome.isHighScore ? 'quiz-result__new-high' : 'quiz__stats',
-      outcome.isHighScore ? '새 최고 점수!' : `최고 점수 ${outcome.highScore} / ${result.maxScore}`
+      outcome.isHighScore ? t('quiz.newHigh') : t('quiz.best', { high: outcome.highScore, max: result.maxScore })
     ));
 
+    const wrong = state.quiz.answers.filter((answer) => !answer.correct);
+    if (wrong.length > 0) {
+      content.append(make('p', 'quiz__stats', t('quiz.wrongList', { symbols: wrong.map((answer) => ELEMENT_BY_NUMBER.get(answer.z).symbol).join(', ') })));
+    }
+
     const review = make('ol', 'quiz-result__review');
-    review.setAttribute('aria-label', '문제별 결과');
+    review.setAttribute('aria-label', t('quiz.review'));
 
     state.quiz.questions.forEach((question, index) => {
       const answer = state.quiz.answers[index];
       const element = ELEMENT_BY_NUMBER.get(question.z);
-      const status = answer?.correct ? '정답' : answer?.skipped ? '건너뜀' : '오답';
+      const status = t(answer?.correct ? 'quiz.statusCorrect' : answer?.skipped ? 'quiz.statusSkipped' : 'quiz.statusWrong');
 
-      let pickedText = '응답 없음';
+      let pickedText = t('quiz.noAnswer');
       if (answer?.picked != null) {
         if (question.mode === 'name-to-symbol') pickedText = String(answer.picked);
-        else if (question.mode === 'shell-count') pickedText = `${answer.picked}개`;
-        else pickedText = ELEMENT_BY_NUMBER.get(Number(answer.picked))?.nameKo ?? '응답 없음';
+        else if (question.mode === 'shell-count') pickedText = t('quiz.shellOption', { count: answer.picked });
+        else pickedText = elementName(ELEMENT_BY_NUMBER.get(Number(answer.picked))) ?? t('quiz.noAnswer');
       }
 
-      const item = make('li', 'quiz-result__item', `${index + 1}. ${element.symbol} ${element.nameKo} — ${status}`);
-      if (!answer?.correct) item.append(make('span', 'quiz-result__picked', ` (내 답: ${pickedText})`));
+      const item = make('li', 'quiz-result__item', `${index + 1}. ${element.symbol} ${elementName(element)} — ${status}`);
+      if (!answer?.correct) item.append(make('span', 'quiz-result__picked', ` ${t('quiz.myAnswer', { answer: pickedText })}`));
       review.append(item);
     });
     content.append(review);
 
     const actions = make('div', 'quiz-result__actions');
-    const retry = make('button', 'btn', '다시 도전');
+
+    if (wrong.length > 0) {
+      const retryWrong = make('button', 'btn', t('quiz.retryWrong', { count: wrong.length }));
+      retryWrong.type = 'button';
+      retryWrong.dataset.action = 'retry-wrong';
+      actions.append(retryWrong);
+    }
+
+    const share = make('button', 'btn btn--quiet', t('quiz.copyLink'));
+    share.type = 'button';
+    share.dataset.action = 'copy-quiz-link';
+
+    const retry = make('button', 'btn', t('quiz.retry'));
     retry.type = 'button';
     retry.dataset.action = 'restart';
-    const home = make('button', 'btn btn-pulse', '탐구로 돌아가기');
+
+    const home = make('button', 'btn btn-pulse', t('quiz.home'));
     home.type = 'button';
     home.dataset.action = 'home';
-    actions.append(retry, home);
+
+    actions.append(share, retry, home);
     content.append(actions);
   }
 
@@ -668,7 +746,16 @@ function setupQuiz({ store, closeDetail }) {
     const isHighScore = result.score > saved.quiz.highScore;
     const highScore = Math.max(saved.quiz.highScore, result.score);
 
-    store.update({ quiz: { highScore, plays: saved.quiz.plays + 1 } });
+    const stats = Object.fromEntries(Object.entries(saved.stats).map(([z, value]) => [z, { ...value }]));
+    for (const answer of state.quiz.answers) {
+      const current = stats[answer.z] ?? { correct: 0, wrong: 0 };
+      stats[answer.z] = {
+        correct: current.correct + (answer.correct ? 1 : 0),
+        wrong: current.wrong + (answer.correct ? 0 : 1)
+      };
+    }
+
+    store.update({ quiz: { highScore, plays: saved.quiz.plays + 1 }, stats });
     state.quizOutcome = { isHighScore, highScore };
     renderQuiz();
     focusHeading();
@@ -685,8 +772,14 @@ function setupQuiz({ store, closeDetail }) {
     }
   }
 
-  function startQuiz() {
-    state.quiz = createSession({ elements: ELEMENTS, mode: state.quizMode, count: 10 });
+  function startQuiz(pool = null) {
+    let elements = pool ?? rangePool(state.quizRange);
+    if (elements.length === 0) {
+      state.quizRange = 'all';
+      elements = ELEMENTS;
+    }
+
+    state.quiz = createSession({ elements, mode: state.quizMode, count: 10 });
     state.quizOutcome = null;
     renderQuiz();
     focusHeading();
@@ -721,6 +814,7 @@ function setupQuiz({ store, closeDetail }) {
     state.screen = 'explore';
     state.quiz = null;
     state.quizOutcome = null;
+    onShowExplore?.();
     quizButton.focus();
   }
 
@@ -745,9 +839,28 @@ function setupQuiz({ store, closeDetail }) {
     if (actionEl) {
       const action = actionEl.dataset.action;
       if (action === 'mode') return setQuizMode(actionEl.dataset.mode);
+      if (action === 'range') {
+        state.quizRange = actionEl.dataset.range;
+        for (const button of content.querySelectorAll('[data-action="range"]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.range === state.quizRange));
+        }
+        return;
+      }
       if (action === 'start') return startQuiz();
       if (action === 'skip') return handleAnswer(null);
       if (action === 'next') return advanceQuiz();
+      if (action === 'retry-weak') return startQuiz(weakElements().map((z) => ELEMENT_BY_NUMBER.get(z)));
+      if (action === 'retry-wrong') {
+        const wrong = [...new Set(state.quiz.answers.filter((answer) => !answer.correct).map((answer) => answer.z))];
+        return startQuiz(wrong.map((z) => ELEMENT_BY_NUMBER.get(z)));
+      }
+      if (action === 'copy-quiz-link') {
+        copyText(`${location.origin}${location.pathname}?${buildQuizShare({ mode: state.quizMode, range: state.quizRange })}`).then((ok) => {
+          actionEl.textContent = ok ? t('detail.copied') : t('detail.copyFailed');
+          setTimeout(() => { actionEl.textContent = t('quiz.copyLink'); }, 2000);
+        });
+        return;
+      }
       if (action === 'restart') {
         state.quiz = null;
         state.quizOutcome = null;
@@ -780,6 +893,10 @@ function setupQuiz({ store, closeDetail }) {
     const index = Number(event.key) - 1;
     if (question.options[index] !== undefined) handleAnswer(question.options[index]);
   });
+
+  if (sharedQuiz?.mode) state.quizMode = sharedQuiz.mode;
+  if (sharedQuiz?.range) state.quizRange = sharedQuiz.range;
+  if (sharedQuiz?.mode || sharedQuiz?.range) showQuiz();
 }
 
 function setupTheme({ store }) {
@@ -787,16 +904,16 @@ function setupTheme({ store }) {
   if (!button) return;
 
   const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const labels = { system: '시스템', light: '라이트', dark: '다크' };
   const order = ['system', 'light', 'dark'];
   let theme = store.getState().settings.theme;
 
   const resolve = (value) => (value === 'system' ? (media.matches ? 'dark' : 'light') : value);
 
   function apply({ persist = false } = {}) {
+    const label = t(`theme.${theme}`);
     document.documentElement.dataset.theme = resolve(theme);
-    button.textContent = `테마: ${labels[theme]}`;
-    button.setAttribute('aria-label', `색상 테마 ${labels[theme]}. 누르면 다음 테마로 바뀝니다.`);
+    button.textContent = t('nav.themeButton', { name: label });
+    button.setAttribute('aria-label', t('nav.themeLabel', { name: label }));
     if (persist) store.update({ settings: { theme } });
   }
 
@@ -812,6 +929,21 @@ function setupTheme({ store }) {
   apply();
 }
 
+function setupLanguage({ store }) {
+  const button = document.getElementById('language-toggle');
+  if (!button) return;
+
+  const label = LANGUAGES[getLanguage()]?.label ?? getLanguage();
+  button.textContent = label;
+  button.setAttribute('aria-label', t('nav.languageLabel', { name: label }));
+
+  button.addEventListener('click', () => {
+    const next = getLanguage() === 'ko' ? 'en' : 'ko';
+    store.update({ settings: { language: next } });
+    location.reload();
+  });
+}
+
 function setupReactions() {
   const button = document.getElementById('reactions-button');
   const dialog = document.getElementById('reactions-dialog');
@@ -825,11 +957,11 @@ function setupReactions() {
   for (const select of [selectA, selectB]) {
     for (let period = 1; period <= 7; period += 1) {
       const group = document.createElement('optgroup');
-      group.label = `${period}주기`;
+      group.label = t('table.periodGroup', { period });
       for (const element of ELEMENTS.filter((item) => item.period === period)) {
         const option = document.createElement('option');
         option.value = element.symbol;
-        option.textContent = `${element.nameKo} (${element.symbol})`;
+        option.textContent = `${elementName(element)} (${element.symbol})`;
         group.append(option);
       }
       select.append(group);
@@ -846,7 +978,7 @@ function setupReactions() {
     item.dataset.b = reaction.elements[1];
     item.append(
       make('span', 'reaction-example__equation', reaction.equation),
-      make('span', 'reaction-example__product', reaction.productKo)
+      make('span', 'reaction-example__product', reactionText(reaction).product)
     );
     return item;
   }
@@ -857,25 +989,26 @@ function setupReactions() {
     result.replaceChildren();
 
     if (a === b) {
-      result.append(make('p', 'reactions__empty', '서로 다른 두 원소를 골라 주세요.'));
+      result.append(make('p', 'reactions__empty', t('reactions.same')));
       return;
     }
 
     const reaction = findReaction(a, b);
     if (reaction) {
+      const text = reactionText(reaction);
       const card = make('div', 'reaction-card');
       card.append(
         make('p', 'reaction-card__equation', reaction.equation),
-        make('p', 'reaction-card__product', reaction.productKo),
-        make('p', 'reaction-card__note', reaction.noteKo)
+        make('p', 'reaction-card__product', text.product),
+        make('p', 'reaction-card__note', text.note)
       );
       result.append(card);
       return;
     }
 
-    const nameA = ELEMENT_BY_SYMBOL.get(a)?.nameKo ?? a;
-    const nameB = ELEMENT_BY_SYMBOL.get(b)?.nameKo ?? b;
-    result.append(make('p', 'reactions__empty', `${nameA} + ${nameB} 조합의 대표 반응은 아직 없습니다. 아래 예시에서 골라 보세요.`));
+    const nameA = ELEMENT_BY_SYMBOL.has(a) ? elementName(ELEMENT_BY_SYMBOL.get(a)) : a;
+    const nameB = ELEMENT_BY_SYMBOL.has(b) ? elementName(ELEMENT_BY_SYMBOL.get(b)) : b;
+    result.append(make('p', 'reactions__empty', t('reactions.empty', { a: nameA, b: nameB })));
 
     const suggestions = [...suggestReactions(a, 3), ...suggestReactions(b, 3)]
       .filter((item, index, list) => list.findIndex((reaction) => reaction.equation === item.equation) === index)
@@ -908,6 +1041,80 @@ function setupReactions() {
   });
 }
 
+function setupTrends({ table, cards }) {
+  const categoryButton = document.getElementById('mode-category');
+  const trendButton = document.getElementById('mode-trend');
+  const controls = document.getElementById('trend-controls');
+  const select = document.getElementById('trend-select');
+  const gradient = document.getElementById('trend-gradient');
+  const minLabel = document.getElementById('trend-min');
+  const maxLabel = document.getElementById('trend-max');
+  const description = document.getElementById('trend-description');
+  const missing = document.getElementById('trend-missing');
+  const legend = document.getElementById('legend');
+  if (!categoryButton || !trendButton || !controls || !select) return;
+
+  for (const trend of TRENDS) {
+    const option = document.createElement('option');
+    option.value = trend.id;
+    option.textContent = t(`trend.${trend.id}`);
+    select.append(option);
+  }
+
+  function apply() {
+    const trend = TRENDS.find((item) => item.id === state.trend) ?? null;
+    categoryButton.setAttribute('aria-pressed', String(!trend));
+    trendButton.setAttribute('aria-pressed', String(Boolean(trend)));
+    controls.hidden = !trend;
+    if (legend) legend.hidden = Boolean(trend);
+
+    if (!trend) {
+      table.setTrend(null);
+      cards.setTrend(null);
+      return;
+    }
+
+    select.value = trend.id;
+    const range = trendRange(ELEMENTS, trend);
+    const unit = trend.unitKey ? t(trend.unitKey) : '';
+
+    const api = {
+      label: t(`trend.${trend.id}`),
+      getValue: (element) => trend.get(element),
+      getColor: (element) => {
+        const ratio = normalize(trend.get(element), range.min, range.max);
+        return ratio == null ? MISSING_COLOR : trendColor(ratio);
+      },
+      format: (value) => formatTrendValue(value, unit) ?? t('common.noData')
+    };
+
+    table.setTrend(api);
+    cards.setTrend(api);
+
+    gradient.style.background = `linear-gradient(90deg, ${trendColor(0)}, ${trendColor(1)})`;
+    minLabel.textContent = formatTrendValue(range.min, unit);
+    maxLabel.textContent = formatTrendValue(range.max, unit);
+    description.textContent = t(`trend.${trend.id}.desc`);
+    missing.hidden = range.missing === 0;
+    missing.textContent = t('trend.missing', { count: range.missing });
+  }
+
+  categoryButton.addEventListener('click', () => {
+    state.trend = null;
+    apply();
+  });
+  trendButton.addEventListener('click', () => {
+    state.trend = state.trend ?? TRENDS[0].id;
+    apply();
+  });
+  select.addEventListener('change', () => {
+    state.trend = select.value;
+    apply();
+  });
+
+  apply();
+}
+
 function setupTimeline({ openDetail, focusCell, mobileQuery }) {
   const button = document.getElementById('timeline-button');
   const dialog = document.getElementById('timeline-dialog');
@@ -916,7 +1123,7 @@ function setupTimeline({ openDetail, focusCell, mobileQuery }) {
 
   for (const group of groupByEra(getDiscoveryEntries())) {
     const section = make('section', 'timeline-era');
-    section.append(make('h3', 'timeline-era__title', `${group.label} (${group.entries.length})`));
+    section.append(make('h3', 'timeline-era__title', `${t(group.labelKey)} (${group.entries.length})`));
 
     const list = make('ol', 'timeline-era__list');
     for (const entry of group.entries) {
@@ -925,9 +1132,9 @@ function setupTimeline({ openDetail, focusCell, mobileQuery }) {
       entryButton.type = 'button';
       entryButton.dataset.z = String(entry.z);
       entryButton.append(
-        make('span', 'timeline-entry__year', entry.year == null ? '고대' : String(entry.year)),
+        make('span', 'timeline-entry__year', entry.year == null ? t('timeline.ancientYear') : String(entry.year)),
         make('span', 'timeline-entry__symbol', entry.symbol),
-        make('span', 'timeline-entry__name', entry.nameKo)
+        make('span', 'timeline-entry__name', elementName(entry))
       );
       item.append(entryButton);
       list.append(item);
@@ -958,13 +1165,20 @@ function setupTeacher() {
   const hideName = document.getElementById('hide-name');
   const hideNumber = document.getElementById('hide-number');
   const includeKey = document.getElementById('include-answer-key');
+  const typeSelect = document.getElementById('worksheet-type');
+  const hints = document.getElementById('worksheet-hints');
+  const keyPage = document.getElementById('answer-key-page');
   const printArea = document.getElementById('print-area');
-  if (!button || !dialog || !preview || !printButton || !closeButton || !printArea) return;
+  if (!button || !dialog || !preview || !printButton || !closeButton || !printArea
+    || !typeSelect || !hints || !keyPage) return;
+
+  const checkboxes = { symbol: hideSymbol, name: hideName, number: hideNumber };
 
   const options = () => ({
     hideSymbol: hideSymbol.checked,
     hideName: hideName.checked,
-    hideNumber: hideNumber.checked
+    hideNumber: hideNumber.checked,
+    hints: hints.checked
   });
 
   function renderPreview() {
@@ -973,11 +1187,32 @@ function setupTeacher() {
     preview.replaceChildren(inner);
   }
 
+  function syncType() {
+    const hidden = ['symbol', 'name', 'number'].filter((key) => checkboxes[key].checked).join(',');
+    const preset = {
+      '': 'custom',
+      symbol: 'symbol',
+      name: 'name',
+      number: 'number',
+      'symbol,name,number': 'all'
+    }[hidden] ?? 'custom';
+    typeSelect.value = preset;
+  }
+
+  function applyType(type) {
+    if (type === 'custom') return;
+    hideSymbol.checked = type === 'symbol' || type === 'all';
+    hideName.checked = type === 'name' || type === 'all';
+    hideNumber.checked = type === 'number' || type === 'all';
+    renderPreview();
+  }
+
   function renderPrint() {
+    printArea.className = keyPage.checked ? 'print-area print-area--key-page' : 'print-area';
     printArea.replaceChildren();
     printArea.append(
-      make('h1', 'print-title', '주기율표 빈칸 학습지'),
-      make('p', 'print-meta', '이름: ______________________   날짜: ______________')
+      make('h1', 'print-title', t('teacher.worksheetTitle')),
+      make('p', 'print-meta', t('teacher.printMeta'))
     );
 
     const worksheet = make('div');
@@ -996,9 +1231,15 @@ function setupTeacher() {
     dialog.showModal();
   });
 
+  typeSelect.addEventListener('change', () => applyType(typeSelect.value));
+
   for (const input of [hideSymbol, hideName, hideNumber]) {
-    input.addEventListener('change', renderPreview);
+    input.addEventListener('change', () => {
+      syncType();
+      renderPreview();
+    });
   }
+  hints.addEventListener('change', renderPreview);
 
   closeButton.addEventListener('click', () => dialog.close());
 
@@ -1006,15 +1247,64 @@ function setupTeacher() {
     renderPrint();
     window.print();
   });
+
+  // 기본값은 '기호 채우기'. 미리보기는 대화상자를 열 때 그린다.
+  typeSelect.value = 'symbol';
+  hideSymbol.checked = true;
 }
 
 function setupServiceWorker() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
 
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+  const banner = document.getElementById('update-banner');
+  const applyButton = document.getElementById('update-apply');
+  const dismissButton = document.getElementById('update-dismiss');
+
+  let registration = null;
+  let reloading = false;
+
+  const showBanner = (reg) => {
+    registration = reg;
+    if (banner) banner.hidden = false;
+  };
+  const hideBanner = () => {
+    if (banner) banner.hidden = true;
+  };
+
+  applyButton?.addEventListener('click', () => {
+    if (!registration?.waiting) return;
+    reloading = true;
+    registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+  });
+  dismissButton?.addEventListener('click', hideBanner);
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!reloading) return;
+    reloading = false;
+    location.reload();
+  });
+
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./service-worker.js');
+      registration = reg;
+
+      if (reg.waiting && navigator.serviceWorker.controller) showBanner(reg);
+
+      reg.addEventListener('updatefound', () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) showBanner(reg);
+        });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    } catch (error) {
       console.warn('서비스 워커를 등록하지 못했습니다.', error);
-    });
+    }
   });
 }
 
@@ -1027,7 +1317,7 @@ function setupUpdates() {
   const sorted = [...UPDATES].sort((a, b) => a.date.localeCompare(b.date));
 
   if (sorted.length === 0) {
-    list.append(make('li', null, '아직 업데이트 내역이 없습니다.'));
+    list.append(make('li', null, t('updates.empty')));
   }
 
   for (const entry of sorted) {
@@ -1035,7 +1325,8 @@ function setupUpdates() {
     item.append(make('p', 'updates-list__date', entry.date));
 
     const items = make('ul', 'updates-list__items');
-    for (const text of entry.items) items.append(make('li', null, text));
+    const texts = getLanguage() === 'ko' ? entry.items : (entry.itemsEn ?? entry.items);
+    for (const text of texts) items.append(make('li', null, text));
     item.append(items);
     list.append(item);
   }
@@ -1052,10 +1343,18 @@ export function boot() {
   const store = createStore();
   const saved = store.getState();
 
+  setLanguage(saved.settings.language);
+  applyStaticTranslations();
+
   const initialUrl = parseUrlState(window.location.search, {
     categoryKeys: CATEGORY_ORDER,
     stateKeys: Object.keys(STATE_LABELS),
     kindKeys: ['metal', 'metalloid', 'nonmetal']
+  });
+
+  const sharedQuiz = parseQuizShare(window.location.search, {
+    modeKeys: Object.keys(QUIZ_MODES),
+    rangeKeys: Object.keys(QUIZ_RANGES)
   });
 
   state.filters = {
@@ -1068,14 +1367,17 @@ export function boot() {
   state.animate = !reducedMotionQuery.matches && saved.settings.animation;
 
   setupTheme({ store });
+  setupLanguage({ store });
   applyCategoryColors();
   renderLegend(document.getElementById('legend'));
 
   const progressEl = document.getElementById('explore-progress');
   const renderProgress = () => {
     const current = store.getState();
-    const favoriteText = current.favorites.length > 0 ? ` · ★ ${current.favorites.length}` : '';
-    progressEl.textContent = `탐구 ${current.explored.length} / 118${favoriteText}`;
+    const summary = t('progress.summary', { explored: current.explored.length });
+    progressEl.textContent = current.favorites.length > 0
+      ? `${summary} ${t('progress.favorites', { count: current.favorites.length })}`
+      : summary;
   };
   renderProgress();
 
@@ -1129,15 +1431,15 @@ export function boot() {
     cards.setSearchMatches(matched);
 
     const count = document.getElementById('filter-count');
-    if (count) count.textContent = active ? `표시 ${matched.size} / 118` : '';
+    if (count) count.textContent = active ? t('filter.count', { shown: matched.size }) : '';
 
     const empty = document.getElementById('filter-empty');
     if (empty) {
       if (state.favoriteOnly && favorites.size === 0) {
-        empty.textContent = '즐겨찾기한 원소가 없습니다. 원소를 열고 ☆를 눌러 보세요.';
+        empty.textContent = t('filter.emptyFavorites');
         empty.hidden = false;
       } else if (active && matched.size === 0) {
-        empty.textContent = '조건에 맞는 원소가 없습니다. 필터를 초기화해 보세요.';
+        empty.textContent = t('filter.empty');
         empty.hidden = false;
       } else {
         empty.hidden = true;
@@ -1186,7 +1488,8 @@ export function boot() {
     const detailOptions = {
       animate: state.animate,
       favorite: favorites.includes(z),
-      compare: compare.has(z)
+      compare: compare.has(z),
+      stats: store.getState().stats[z] ?? null
     };
 
     if (mobileQuery.matches) {
@@ -1261,8 +1564,8 @@ export function boot() {
 
     if (target.dataset.action === 'copy-link') {
       copyText(location.href).then((ok) => {
-        target.textContent = ok ? '링크 복사됨' : '복사 실패';
-        setTimeout(() => { target.textContent = '링크 복사'; }, 2000);
+        target.textContent = ok ? t('detail.copied') : t('detail.copyFailed');
+        setTimeout(() => { target.textContent = t('detail.copyLink'); }, 2000);
       });
     }
   };
@@ -1304,6 +1607,7 @@ export function boot() {
 
   setupFilters({ applyFilters });
   const searchApi = setupSearch({ table, mobileQuery, openDetail, applyFilters });
+  setupTrends({ table, cards });
 
   if (initialUrl.q) searchApi?.setQuery(initialUrl.q, { openList: false });
   applyFilters();
@@ -1314,10 +1618,20 @@ export function boot() {
     if (element) openDetail(element.atomicNumber, { focus: false });
   }
 
-  state.urlReady = true;
-  syncUrl();
+  if (!sharedQuiz.mode && !sharedQuiz.range) {
+    state.urlReady = true;
+    syncUrl();
+  }
 
-  setupQuiz({ store, closeDetail });
+  setupQuiz({
+    store,
+    closeDetail,
+    sharedQuiz,
+    onShowExplore: () => {
+      state.urlReady = true;
+      syncUrl();
+    }
+  });
   setupReactions();
   setupTimeline({
     openDetail,

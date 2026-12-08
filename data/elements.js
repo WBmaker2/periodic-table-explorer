@@ -36,6 +36,7 @@ export const ELEMENTS = [
     name: 'Hydrogen',
     nameKo: '수소',
     mass: 1.008,
+    electronegativity: 2.2,
     category: 'nonmetal',
     group: 1,
     period: 1,
@@ -45,7 +46,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Henry Cavendish',
     summaryKo: '우주의 가장 흔한 원소로, 물과 유기 화합물의 구성 성분입니다.',
-    usesKo: ['연료 전지', '암모니아 합성']
+    summaryEn: 'The most abundant element in the universe, found in water and organic compounds.',
+    usesKo: ['연료 전지', '암모니아 합성'],
+    usesEn: ['Fuel cells', 'Ammonia synthesis']
   },
   {
     atomicNumber: 2,
@@ -62,7 +65,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Pierre Janssen',
     summaryKo: '가장 가벼운 비활성 기체로, 극저온 냉각에 쓰입니다.',
-    usesKo: ['풍선', 'MRI 냉각']
+    summaryEn: 'The lightest noble gas, used for cryogenic cooling and balloons.',
+    usesKo: ['풍선', 'MRI 냉각'],
+    usesEn: ['Balloons', 'MRI cooling']
   },
   {
     atomicNumber: 3,
@@ -70,6 +75,7 @@ export const ELEMENTS = [
     name: 'Lithium',
     nameKo: '리튬',
     mass: 6.94,
+    electronegativity: 0.98,
     category: 'alkali',
     group: 1,
     period: 2,
@@ -79,7 +85,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Johan August Arfwedson',
     summaryKo: '가장 가벼운 금속으로, 충전식 배터리의 핵심 원소입니다.',
-    usesKo: ['리튬 배터리', '합금']
+    summaryEn: 'The lightest metal and a key part of rechargeable batteries.',
+    usesKo: ['리튬 배터리', '합금'],
+    usesEn: ['Lithium batteries', 'Alloys']
   },
   {
     atomicNumber: 4,
@@ -87,6 +95,7 @@ export const ELEMENTS = [
     name: 'Beryllium',
     nameKo: '베릴륨',
     mass: 9.012,
+    electronegativity: 1.57,
     category: 'alkaline',
     group: 2,
     period: 2,
@@ -96,7 +105,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Louis Nicolas Vauquelin',
     summaryKo: '가볍고 단단하며, 엑스선 창과 합금에 쓰입니다.',
-    usesKo: ['엑스선 창', '베릴륨 합금']
+    summaryEn: 'Light and stiff, used in X-ray windows and alloys.',
+    usesKo: ['엑스선 창', '베릴륨 합금'],
+    usesEn: ['X-ray windows', 'Beryllium alloys']
   },
   {
     atomicNumber: 5,
@@ -104,6 +115,7 @@ export const ELEMENTS = [
     name: 'Boron',
     nameKo: '붕소',
     mass: 10.81,
+    electronegativity: 2.04,
     category: 'metalloid',
     group: 13,
     period: 2,
@@ -113,7 +125,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Joseph Louis Gay-Lussac',
     summaryKo: '유리와 세척제, 반도체에 쓰이는 준금속입니다.',
-    usesKo: ['붕규산 유리', '세척제']
+    summaryEn: 'A metalloid used in glass, detergents, and semiconductors.',
+    usesKo: ['붕규산 유리', '세척제'],
+    usesEn: ['Borosilicate glass', 'Detergents']
   },
   {
     atomicNumber: 6,
@@ -121,6 +135,7 @@ export const ELEMENTS = [
     name: 'Carbon',
     nameKo: '탄소',
     mass: 12.011,
+    electronegativity: 2.55,
     category: 'nonmetal',
     group: 14,
     period: 2,
@@ -130,7 +145,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '유기 화합물의 뼈대가 되는 원소입니다.',
-    usesKo: ['연필 심', '다이아몬드', '철강']
+    summaryEn: 'The backbone of organic compounds and of all known life.',
+    usesKo: ['연필 심', '다이아몬드', '철강'],
+    usesEn: ['Pencil leads', 'Diamonds', 'Steel']
   },
   {
     atomicNumber: 7,
@@ -138,6 +155,7 @@ export const ELEMENTS = [
     name: 'Nitrogen',
     nameKo: '질소',
     mass: 14.007,
+    electronegativity: 3.04,
     category: 'nonmetal',
     group: 15,
     period: 2,
@@ -147,7 +165,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Daniel Rutherford',
     summaryKo: '공기의 약 78%를 차지하는 기체입니다.',
-    usesKo: ['비료', '식품 포장']
+    summaryEn: 'A gas that makes up about 78 percent of the air.',
+    usesKo: ['비료', '식품 포장'],
+    usesEn: ['Fertilizers', 'Food packaging']
   },
   {
     atomicNumber: 8,
@@ -155,6 +175,7 @@ export const ELEMENTS = [
     name: 'Oxygen',
     nameKo: '산소',
     mass: 15.999,
+    electronegativity: 3.44,
     category: 'nonmetal',
     group: 16,
     period: 2,
@@ -164,7 +185,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Carl Wilhelm Scheele',
     summaryKo: '호흡과 연소에 꼭 필요한 기체입니다.',
-    usesKo: ['호흡', '의료용 산소']
+    summaryEn: 'A gas essential for breathing and combustion.',
+    usesKo: ['호흡', '의료용 산소'],
+    usesEn: ['Breathing', 'Medical oxygen']
   },
   {
     atomicNumber: 9,
@@ -172,6 +195,7 @@ export const ELEMENTS = [
     name: 'Fluorine',
     nameKo: '플루오린',
     mass: 18.998,
+    electronegativity: 3.98,
     category: 'halogen',
     group: 17,
     period: 2,
@@ -181,7 +205,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'André-Marie Ampère',
     summaryKo: '가장 반응성이 큰 원소로, 치약과 테플론에 쓰입니다.',
-    usesKo: ['치약', '테플론']
+    summaryEn: 'The most reactive element, used in toothpaste and Teflon.',
+    usesKo: ['치약', '테플론'],
+    usesEn: ['Toothpaste', 'Teflon']
   },
   {
     atomicNumber: 10,
@@ -198,7 +224,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Morris Travers',
     summaryKo: '전류를 흘리면 붉은빛이 나는 비활성 기체입니다.',
-    usesKo: ['네온사인', '레이저']
+    summaryEn: 'A noble gas that glows red-orange in electric signs.',
+    usesKo: ['네온사인', '레이저'],
+    usesEn: ['Neon signs', 'Lasers']
   },
   {
     atomicNumber: 11,
@@ -206,6 +234,7 @@ export const ELEMENTS = [
     name: 'Sodium',
     nameKo: '나트륨',
     mass: 22.99,
+    electronegativity: 0.93,
     category: 'alkali',
     group: 1,
     period: 3,
@@ -215,7 +244,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Humphry Davy',
     summaryKo: '물과 격렬히 반응하는 무른 금속입니다.',
-    usesKo: ['소금', '가로등']
+    summaryEn: 'A soft metal that reacts violently with water.',
+    usesKo: ['소금', '가로등'],
+    usesEn: ['Salt', 'Street lamps']
   },
   {
     atomicNumber: 12,
@@ -223,6 +254,7 @@ export const ELEMENTS = [
     name: 'Magnesium',
     nameKo: '마그네슘',
     mass: 24.305,
+    electronegativity: 1.31,
     category: 'alkaline',
     group: 2,
     period: 3,
@@ -232,7 +264,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Joseph Black',
     summaryKo: '가볍고 밝게 타는 금속입니다.',
-    usesKo: ['경량 합금', '불꽃']
+    summaryEn: 'A light metal that burns with a brilliant white flame.',
+    usesKo: ['경량 합금', '불꽃'],
+    usesEn: ['Light alloys', 'Flares']
   },
   {
     atomicNumber: 13,
@@ -240,6 +274,7 @@ export const ELEMENTS = [
     name: 'Aluminium',
     nameKo: '알루미늄',
     mass: 26.982,
+    electronegativity: 1.61,
     category: 'postTransition',
     group: 13,
     period: 3,
@@ -249,7 +284,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Hans Christian Ørsted',
     summaryKo: '가볍고 부식에 강한 금속입니다.',
-    usesKo: ['캔', '항공기', '창틀']
+    summaryEn: 'A light metal that resists corrosion.',
+    usesKo: ['캔', '항공기', '창틀'],
+    usesEn: ['Cans', 'Aircraft', 'Window frames']
   },
   {
     atomicNumber: 14,
@@ -257,6 +294,7 @@ export const ELEMENTS = [
     name: 'Silicon',
     nameKo: '규소',
     mass: 28.085,
+    electronegativity: 1.9,
     category: 'metalloid',
     group: 14,
     period: 3,
@@ -266,7 +304,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Jöns Jacob Berzelius',
     summaryKo: '모래와 유리의 주성분이며 반도체의 재료입니다.',
-    usesKo: ['반도체', '유리', '태양 전지']
+    summaryEn: 'The main ingredient of sand and glass, and the basis of chips.',
+    usesKo: ['반도체', '유리', '태양 전지'],
+    usesEn: ['Semiconductors', 'Glass', 'Solar cells']
   },
   {
     atomicNumber: 15,
@@ -274,6 +314,7 @@ export const ELEMENTS = [
     name: 'Phosphorus',
     nameKo: '인',
     mass: 30.974,
+    electronegativity: 2.19,
     category: 'nonmetal',
     group: 15,
     period: 3,
@@ -283,7 +324,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Hennig Brand',
     summaryKo: 'DNA와 뼈에 들어가며 성냥에도 쓰입니다.',
-    usesKo: ['비료', '성냥', 'DNA']
+    summaryEn: 'Found in DNA and bones, and used in matches.',
+    usesKo: ['비료', '성냥', 'DNA'],
+    usesEn: ['Fertilizers', 'Matches', 'DNA']
   },
   {
     atomicNumber: 16,
@@ -291,6 +334,7 @@ export const ELEMENTS = [
     name: 'Sulfur',
     nameKo: '황',
     mass: 32.06,
+    electronegativity: 2.58,
     category: 'nonmetal',
     group: 16,
     period: 3,
@@ -300,7 +344,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '노란 고체로, 황산의 원료입니다.',
-    usesKo: ['황산', '고무 가공']
+    summaryEn: 'A yellow solid and the raw material for sulfuric acid.',
+    usesKo: ['황산', '고무 가공'],
+    usesEn: ['Sulfuric acid', 'Rubber processing']
   },
   {
     atomicNumber: 17,
@@ -308,6 +354,7 @@ export const ELEMENTS = [
     name: 'Chlorine',
     nameKo: '염소',
     mass: 35.45,
+    electronegativity: 3.16,
     category: 'halogen',
     group: 17,
     period: 3,
@@ -317,7 +364,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Carl Wilhelm Scheele',
     summaryKo: '수영장과 소독제에 쓰이는 자극성 기체입니다.',
-    usesKo: ['소독', '수돗물 정화', 'PVC']
+    summaryEn: 'A pungent gas used to disinfect pools and water.',
+    usesKo: ['소독', '수돗물 정화', 'PVC'],
+    usesEn: ['Disinfection', 'Water treatment', 'PVC']
   },
   {
     atomicNumber: 18,
@@ -334,7 +383,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Lord Rayleigh',
     summaryKo: '공기 중 세 번째로 많은 비활성 기체입니다.',
-    usesKo: ['용접 보호 기체', '전구']
+    summaryEn: 'The third most abundant gas in air, and chemically inert.',
+    usesKo: ['용접 보호 기체', '전구'],
+    usesEn: ['Welding gas', 'Light bulbs']
   },
   {
     atomicNumber: 19,
@@ -342,6 +393,7 @@ export const ELEMENTS = [
     name: 'Potassium',
     nameKo: '칼륨',
     mass: 39.098,
+    electronegativity: 0.82,
     category: 'alkali',
     group: 1,
     period: 4,
@@ -351,7 +403,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Humphry Davy',
     summaryKo: '식물 성장과 신경 전달에 필요한 금속입니다.',
-    usesKo: ['비료', '신경 기능']
+    summaryEn: 'A metal essential for plant growth and nerve signals.',
+    usesKo: ['비료', '신경 기능'],
+    usesEn: ['Fertilizers', 'Nerve function']
   },
   {
     atomicNumber: 20,
@@ -359,6 +413,7 @@ export const ELEMENTS = [
     name: 'Calcium',
     nameKo: '칼슘',
     mass: 40.078,
+    electronegativity: 1,
     category: 'alkaline',
     group: 2,
     period: 4,
@@ -368,7 +423,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Humphry Davy',
     summaryKo: '뼈와 이의 주성분인 금속입니다.',
-    usesKo: ['뼈·치아', '시멘트']
+    summaryEn: 'The main mineral in bones and teeth.',
+    usesKo: ['뼈·치아', '시멘트'],
+    usesEn: ['Bones and teeth', 'Cement']
   },
   {
     atomicNumber: 21,
@@ -376,6 +433,7 @@ export const ELEMENTS = [
     name: 'Scandium',
     nameKo: '스칸듐',
     mass: 44.956,
+    electronegativity: 1.36,
     category: 'transition',
     group: 3,
     period: 4,
@@ -385,7 +443,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lars Fredrik Nilson',
     summaryKo: '가볍고 강한 합금을 만드는 희토류 금속입니다.',
-    usesKo: ['항공 합금', '스포츠 장비']
+    summaryEn: 'A rare-earth metal used in light, strong alloys.',
+    usesKo: ['항공 합금', '스포츠 장비'],
+    usesEn: ['Aerospace alloys', 'Sports gear']
   },
   {
     atomicNumber: 22,
@@ -393,6 +453,7 @@ export const ELEMENTS = [
     name: 'Titanium',
     nameKo: '타이타늄',
     mass: 47.867,
+    electronegativity: 1.54,
     category: 'transition',
     group: 4,
     period: 4,
@@ -402,7 +463,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'William Gregor',
     summaryKo: '가볍고 부식에 강해 의료와 항공에 쓰입니다.',
-    usesKo: ['인공 관절', '항공기', '안경테']
+    summaryEn: 'Light and corrosion-resistant, used in medicine and aviation.',
+    usesKo: ['인공 관절', '항공기', '안경테'],
+    usesEn: ['Joint implants', 'Aircraft', 'Glasses frames']
   },
   {
     atomicNumber: 23,
@@ -410,6 +473,7 @@ export const ELEMENTS = [
     name: 'Vanadium',
     nameKo: '바나듐',
     mass: 50.942,
+    electronegativity: 1.63,
     category: 'transition',
     group: 5,
     period: 4,
@@ -419,7 +483,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Andrés Manuel del Río',
     summaryKo: '강철을 더 강하게 만드는 합금 원소입니다.',
-    usesKo: ['강철 합금', '촉매']
+    summaryEn: 'An alloying element that makes steel stronger.',
+    usesKo: ['강철 합금', '촉매'],
+    usesEn: ['Steel alloys', 'Catalysts']
   },
   {
     atomicNumber: 24,
@@ -427,6 +493,7 @@ export const ELEMENTS = [
     name: 'Chromium',
     nameKo: '크로뮴',
     mass: 51.996,
+    electronegativity: 1.66,
     category: 'transition',
     group: 6,
     period: 4,
@@ -436,7 +503,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Louis Nicolas Vauquelin',
     summaryKo: '광택 도금과 스테인리스 강에 쓰입니다.',
-    usesKo: ['크롬 도금', '스테인리스 강']
+    summaryEn: 'Used for shiny plating and stainless steel.',
+    usesKo: ['크롬 도금', '스테인리스 강'],
+    usesEn: ['Chrome plating', 'Stainless steel']
   },
   {
     atomicNumber: 25,
@@ -444,6 +513,7 @@ export const ELEMENTS = [
     name: 'Manganese',
     nameKo: '망가니즈',
     mass: 54.938,
+    electronegativity: 1.55,
     category: 'transition',
     group: 7,
     period: 4,
@@ -453,7 +523,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Torbern Olof Bergman',
     summaryKo: '강철의 강도를 높이고 건전지에도 쓰입니다.',
-    usesKo: ['강철 제련', '건전지']
+    summaryEn: 'Strengthens steel and is used in batteries.',
+    usesKo: ['강철 제련', '건전지'],
+    usesEn: ['Steelmaking', 'Batteries']
   },
   {
     atomicNumber: 26,
@@ -461,6 +533,7 @@ export const ELEMENTS = [
     name: 'Iron',
     nameKo: '철',
     mass: 55.845,
+    electronegativity: 1.83,
     category: 'transition',
     group: 8,
     period: 4,
@@ -470,7 +543,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '인류가 가장 오래 사용해 온 금속으로, 강철의 주성분입니다.',
-    usesKo: ['철강', '건축 자재', '자석']
+    summaryEn: 'A metal used since ancient times and the main part of steel.',
+    usesKo: ['철강', '건축 자재', '자석'],
+    usesEn: ['Steel', 'Construction', 'Magnets']
   },
   {
     atomicNumber: 27,
@@ -478,6 +553,7 @@ export const ELEMENTS = [
     name: 'Cobalt',
     nameKo: '코발트',
     mass: 58.933,
+    electronegativity: 1.88,
     category: 'transition',
     group: 9,
     period: 4,
@@ -487,7 +563,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Georg Brandt',
     summaryKo: '파란 색소와 리튬 배터리에 쓰입니다.',
-    usesKo: ['배터리', '청색 안료']
+    summaryEn: 'Used in blue pigments and lithium batteries.',
+    usesKo: ['배터리', '청색 안료'],
+    usesEn: ['Batteries', 'Blue pigments']
   },
   {
     atomicNumber: 28,
@@ -495,6 +573,7 @@ export const ELEMENTS = [
     name: 'Nickel',
     nameKo: '니켈',
     mass: 58.693,
+    electronegativity: 1.91,
     category: 'transition',
     group: 10,
     period: 4,
@@ -504,7 +583,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Axel Fredrik Cronstedt',
     summaryKo: '부식에 강한 합금과 동전의 재료입니다.',
-    usesKo: ['스테인리스 강', '동전', '배터리']
+    summaryEn: 'A corrosion-resistant metal used in alloys and coins.',
+    usesKo: ['스테인리스 강', '동전', '배터리'],
+    usesEn: ['Stainless steel', 'Coins', 'Batteries']
   },
   {
     atomicNumber: 29,
@@ -512,6 +593,7 @@ export const ELEMENTS = [
     name: 'Copper',
     nameKo: '구리',
     mass: 63.546,
+    electronegativity: 1.9,
     category: 'transition',
     group: 11,
     period: 4,
@@ -521,7 +603,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '전기를 잘 통하는 붉은 금속입니다.',
-    usesKo: ['전선', '배관', '동전']
+    summaryEn: 'A reddish metal that conducts electricity well.',
+    usesKo: ['전선', '배관', '동전'],
+    usesEn: ['Wiring', 'Plumbing', 'Coins']
   },
   {
     atomicNumber: 30,
@@ -529,6 +613,7 @@ export const ELEMENTS = [
     name: 'Zinc',
     nameKo: '아연',
     mass: 65.382,
+    electronegativity: 1.65,
     category: 'transition',
     group: 12,
     period: 4,
@@ -538,7 +623,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '철을 부식에서 보호하는 금속입니다.',
-    usesKo: ['아연 도금', '건전지']
+    summaryEn: 'A metal that protects iron from corrosion.',
+    usesKo: ['아연 도금', '건전지'],
+    usesEn: ['Galvanizing', 'Batteries']
   },
   {
     atomicNumber: 31,
@@ -546,6 +633,7 @@ export const ELEMENTS = [
     name: 'Gallium',
     nameKo: '갈륨',
     mass: 69.723,
+    electronegativity: 1.81,
     category: 'postTransition',
     group: 13,
     period: 4,
@@ -555,7 +643,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lecoq de Boisbaudran',
     summaryKo: '손에서 녹을 만큼 녹는점이 낮은 금속입니다.',
-    usesKo: ['LED', '반도체']
+    summaryEn: 'A metal that melts in your hand.',
+    usesKo: ['LED', '반도체'],
+    usesEn: ['LEDs', 'Semiconductors']
   },
   {
     atomicNumber: 32,
@@ -563,6 +653,7 @@ export const ELEMENTS = [
     name: 'Germanium',
     nameKo: '저마늄',
     mass: 72.631,
+    electronegativity: 2.01,
     category: 'metalloid',
     group: 14,
     period: 4,
@@ -572,7 +663,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Clemens Winkler',
     summaryKo: '초기 트랜지스터의 반도체 재료였습니다.',
-    usesKo: ['적외선 렌즈', '반도체']
+    summaryEn: 'The semiconductor material of the first transistors.',
+    usesKo: ['적외선 렌즈', '반도체'],
+    usesEn: ['Infrared lenses', 'Semiconductors']
   },
   {
     atomicNumber: 33,
@@ -580,6 +673,7 @@ export const ELEMENTS = [
     name: 'Arsenic',
     nameKo: '비소',
     mass: 74.922,
+    electronegativity: 2.18,
     category: 'metalloid',
     group: 15,
     period: 4,
@@ -589,7 +683,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '독성이 강하지만 반도체에도 쓰입니다.',
-    usesKo: ['반도체', '목재 방부제']
+    summaryEn: 'Highly toxic, but also used in semiconductors.',
+    usesKo: ['반도체', '목재 방부제'],
+    usesEn: ['Semiconductors', 'Wood preservatives']
   },
   {
     atomicNumber: 34,
@@ -597,6 +693,7 @@ export const ELEMENTS = [
     name: 'Selenium',
     nameKo: '셀레늄',
     mass: 78.972,
+    electronegativity: 2.55,
     category: 'nonmetal',
     group: 16,
     period: 4,
@@ -606,7 +703,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Jöns Jakob Berzelius',
     summaryKo: '유리와 복사기, 영양 보충제에 쓰입니다.',
-    usesKo: ['복사기 드럼', '유리 착색']
+    summaryEn: 'Used in glass, photocopiers, and supplements.',
+    usesKo: ['복사기 드럼', '유리 착색'],
+    usesEn: ['Photocopier drums', 'Glass tinting']
   },
   {
     atomicNumber: 35,
@@ -614,6 +713,7 @@ export const ELEMENTS = [
     name: 'Bromine',
     nameKo: '브로민',
     mass: 79.904,
+    electronegativity: 2.96,
     category: 'halogen',
     group: 17,
     period: 4,
@@ -623,7 +723,9 @@ export const ELEMENTS = [
     stateAtRoom: 'liquid',
     discoveredBy: 'Antoine Jérôme Balard',
     summaryKo: '상온에서 액체인 붉은 갈색 원소입니다.',
-    usesKo: ['사진 필름', '난연제']
+    summaryEn: 'A reddish-brown element that is liquid at room temperature.',
+    usesKo: ['사진 필름', '난연제'],
+    usesEn: ['Photographic film', 'Flame retardants']
   },
   {
     atomicNumber: 36,
@@ -631,6 +733,7 @@ export const ELEMENTS = [
     name: 'Krypton',
     nameKo: '크립톤',
     mass: 83.798,
+    electronegativity: 3,
     category: 'noble',
     group: 18,
     period: 4,
@@ -640,7 +743,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'William Ramsay',
     summaryKo: '전구와 레이저에 쓰이는 비활성 기체입니다.',
-    usesKo: ['레이저', '특수 전구']
+    summaryEn: 'A noble gas used in lamps and lasers.',
+    usesKo: ['레이저', '특수 전구'],
+    usesEn: ['Lasers', 'Special lamps']
   },
   {
     atomicNumber: 37,
@@ -648,6 +753,7 @@ export const ELEMENTS = [
     name: 'Rubidium',
     nameKo: '루비듐',
     mass: 85.468,
+    electronegativity: 0.82,
     category: 'alkali',
     group: 1,
     period: 5,
@@ -657,7 +763,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Robert Bunsen',
     summaryKo: '원자 시계와 광전지에 쓰이는 알칼리 금속입니다.',
-    usesKo: ['원자 시계', '광전지']
+    summaryEn: 'An alkali metal used in atomic clocks and photocells.',
+    usesKo: ['원자 시계', '광전지'],
+    usesEn: ['Atomic clocks', 'Photocells']
   },
   {
     atomicNumber: 38,
@@ -665,6 +773,7 @@ export const ELEMENTS = [
     name: 'Strontium',
     nameKo: '스트론튬',
     mass: 87.621,
+    electronegativity: 0.95,
     category: 'alkaline',
     group: 2,
     period: 5,
@@ -674,7 +783,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'William Cruickshank',
     summaryKo: '불꽃을 붉게 만드는 금속 원소입니다.',
-    usesKo: ['불꽃놀이', '형광체']
+    summaryEn: 'A metal that gives fireworks a brilliant red.',
+    usesKo: ['불꽃놀이', '형광체'],
+    usesEn: ['Fireworks', 'Phosphors']
   },
   {
     atomicNumber: 39,
@@ -682,6 +793,7 @@ export const ELEMENTS = [
     name: 'Yttrium',
     nameKo: '이트륨',
     mass: 88.906,
+    electronegativity: 1.22,
     category: 'transition',
     group: 3,
     period: 5,
@@ -691,7 +803,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Johan Gadolin',
     summaryKo: '형광체와 초전도체, 세라믹에 쓰입니다.',
-    usesKo: ['LED 형광체', '세라믹']
+    summaryEn: 'Used in phosphors, superconductors, and ceramics.',
+    usesKo: ['LED 형광체', '세라믹'],
+    usesEn: ['LED phosphors', 'Ceramics']
   },
   {
     atomicNumber: 40,
@@ -699,6 +813,7 @@ export const ELEMENTS = [
     name: 'Zirconium',
     nameKo: '지르코늄',
     mass: 91.224,
+    electronegativity: 1.33,
     category: 'transition',
     group: 4,
     period: 5,
@@ -708,7 +823,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Martin Heinrich Klaproth',
     summaryKo: '부식에 강해 원자로와 보석에 쓰입니다.',
-    usesKo: ['원자로 연료 피복', '지르콘']
+    summaryEn: 'Corrosion-resistant, used in reactors and jewelry.',
+    usesKo: ['원자로 연료 피복', '지르콘'],
+    usesEn: ['Reactor cladding', 'Zircon gems']
   },
   {
     atomicNumber: 41,
@@ -716,6 +833,7 @@ export const ELEMENTS = [
     name: 'Niobium',
     nameKo: '나이오븀',
     mass: 92.906,
+    electronegativity: 1.6,
     category: 'transition',
     group: 5,
     period: 5,
@@ -725,7 +843,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Charles Hatchett',
     summaryKo: '초전도 자석과 강철 합금에 쓰입니다.',
-    usesKo: ['초전도 자석', '합금']
+    summaryEn: 'Used in superconducting magnets and steel alloys.',
+    usesKo: ['초전도 자석', '합금'],
+    usesEn: ['Superconductors', 'Alloys']
   },
   {
     atomicNumber: 42,
@@ -733,6 +853,7 @@ export const ELEMENTS = [
     name: 'Molybdenum',
     nameKo: '몰리브데넘',
     mass: 95.951,
+    electronegativity: 2.16,
     category: 'transition',
     group: 6,
     period: 5,
@@ -742,7 +863,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Wilhelm Scheele',
     summaryKo: '녹는점이 높아 합금강에 쓰입니다.',
-    usesKo: ['합금강', '촉매']
+    summaryEn: 'A high-melting metal used in alloy steels.',
+    usesKo: ['합금강', '촉매'],
+    usesEn: ['Alloy steels', 'Catalysts']
   },
   {
     atomicNumber: 43,
@@ -751,6 +874,7 @@ export const ELEMENTS = [
     nameKo: '테크네튬',
     mass: 98,
     massIsApprox: true,
+    electronegativity: 1.9,
     category: 'transition',
     group: 7,
     period: 5,
@@ -760,7 +884,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Emilio Segrè',
     summaryKo: '인공적으로 처음 만들어진 방사성 원소입니다.',
-    usesKo: ['의료 영상', '부식 방지']
+    summaryEn: 'The first element made artificially; it is radioactive.',
+    usesKo: ['의료 영상', '부식 방지'],
+    usesEn: ['Medical imaging', 'Corrosion protection']
   },
   {
     atomicNumber: 44,
@@ -768,6 +894,7 @@ export const ELEMENTS = [
     name: 'Ruthenium',
     nameKo: '루테늄',
     mass: 101.072,
+    electronegativity: 2.2,
     category: 'transition',
     group: 8,
     period: 5,
@@ -777,7 +904,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Karl Ernst Claus',
     summaryKo: '내부식성 촉매와 전자 부품에 쓰입니다.',
-    usesKo: ['촉매', '전자 접점']
+    summaryEn: 'A corrosion-resistant metal used in catalysts and electronics.',
+    usesKo: ['촉매', '전자 접점'],
+    usesEn: ['Catalysts', 'Electrical contacts']
   },
   {
     atomicNumber: 45,
@@ -785,6 +914,7 @@ export const ELEMENTS = [
     name: 'Rhodium',
     nameKo: '로듐',
     mass: 102.906,
+    electronegativity: 2.28,
     category: 'transition',
     group: 9,
     period: 5,
@@ -794,7 +924,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'William Hyde Wollaston',
     summaryKo: '자동차 촉매 변환기와 반사 거울에 쓰입니다.',
-    usesKo: ['촉매 변환기', '도금']
+    summaryEn: 'Used in catalytic converters and reflective mirrors.',
+    usesKo: ['촉매 변환기', '도금'],
+    usesEn: ['Catalytic converters', 'Plating']
   },
   {
     atomicNumber: 46,
@@ -802,6 +934,7 @@ export const ELEMENTS = [
     name: 'Palladium',
     nameKo: '팔라듐',
     mass: 106.421,
+    electronegativity: 2.2,
     category: 'transition',
     group: 10,
     period: 5,
@@ -811,7 +944,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'William Hyde Wollaston',
     summaryKo: '수소를 잘 흡수하는 귀금속입니다.',
-    usesKo: ['촉매', '전자 부품']
+    summaryEn: 'A precious metal that absorbs hydrogen readily.',
+    usesKo: ['촉매', '전자 부품'],
+    usesEn: ['Catalysts', 'Electronics']
   },
   {
     atomicNumber: 47,
@@ -819,6 +954,7 @@ export const ELEMENTS = [
     name: 'Silver',
     nameKo: '은',
     mass: 107.868,
+    electronegativity: 1.93,
     category: 'transition',
     group: 11,
     period: 5,
@@ -828,7 +964,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '모든 금속 중 전기 전도성이 가장 뛰어납니다.',
-    usesKo: ['장신구', '거울', '전자 부품']
+    summaryEn: 'The best electrical conductor of all metals.',
+    usesKo: ['장신구', '거울', '전자 부품'],
+    usesEn: ['Jewelry', 'Mirrors', 'Electronics']
   },
   {
     atomicNumber: 48,
@@ -836,6 +974,7 @@ export const ELEMENTS = [
     name: 'Cadmium',
     nameKo: '카드뮴',
     mass: 112.414,
+    electronegativity: 1.69,
     category: 'transition',
     group: 12,
     period: 5,
@@ -845,7 +984,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Karl Samuel Leberecht Hermann',
     summaryKo: '독성이 있어 사용이 줄어든 전이 금속입니다.',
-    usesKo: ['니켈-카드뮴 전지', '안료']
+    summaryEn: 'A transition metal whose toxicity has reduced its use.',
+    usesKo: ['니켈-카드뮴 전지', '안료'],
+    usesEn: ['Ni-Cd batteries', 'Pigments']
   },
   {
     atomicNumber: 49,
@@ -853,6 +994,7 @@ export const ELEMENTS = [
     name: 'Indium',
     nameKo: '인듐',
     mass: 114.818,
+    electronegativity: 1.78,
     category: 'postTransition',
     group: 13,
     period: 5,
@@ -862,7 +1004,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Ferdinand Reich',
     summaryKo: '터치스크린의 투명 전극에 쓰입니다.',
-    usesKo: ['터치스크린', '반도체']
+    summaryEn: 'Used in the transparent electrodes of touchscreens.',
+    usesKo: ['터치스크린', '반도체'],
+    usesEn: ['Touchscreens', 'Semiconductors']
   },
   {
     atomicNumber: 50,
@@ -870,6 +1014,7 @@ export const ELEMENTS = [
     name: 'Tin',
     nameKo: '주석',
     mass: 118.711,
+    electronegativity: 1.96,
     category: 'postTransition',
     group: 14,
     period: 5,
@@ -879,7 +1024,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '청동과 땜납의 재료입니다.',
-    usesKo: ['땜납', '청동', '캔 코팅']
+    summaryEn: 'A metal used in bronze and solder.',
+    usesKo: ['땜납', '청동', '캔 코팅'],
+    usesEn: ['Solder', 'Bronze', 'Can coating']
   },
   {
     atomicNumber: 51,
@@ -887,6 +1034,7 @@ export const ELEMENTS = [
     name: 'Antimony',
     nameKo: '안티모니',
     mass: 121.76,
+    electronegativity: 2.05,
     category: 'metalloid',
     group: 15,
     period: 5,
@@ -896,7 +1044,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '고대부터 눈 화장품으로 쓰인 준금속입니다.',
-    usesKo: ['난연제', '합금']
+    summaryEn: 'A metalloid once used as eye makeup in ancient times.',
+    usesKo: ['난연제', '합금'],
+    usesEn: ['Flame retardants', 'Alloys']
   },
   {
     atomicNumber: 52,
@@ -904,6 +1054,7 @@ export const ELEMENTS = [
     name: 'Tellurium',
     nameKo: '텔루륨',
     mass: 127.603,
+    electronegativity: 2.1,
     category: 'metalloid',
     group: 16,
     period: 5,
@@ -913,7 +1064,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Franz-Joseph Müller von Reichenstein',
     summaryKo: '태양 전지와 합금에 쓰이는 준금속입니다.',
-    usesKo: ['태양 전지', '합금']
+    summaryEn: 'A metalloid used in solar cells and alloys.',
+    usesKo: ['태양 전지', '합금'],
+    usesEn: ['Solar cells', 'Alloys']
   },
   {
     atomicNumber: 53,
@@ -921,6 +1074,7 @@ export const ELEMENTS = [
     name: 'Iodine',
     nameKo: '아이오딘',
     mass: 126.904,
+    electronegativity: 2.66,
     category: 'halogen',
     group: 17,
     period: 5,
@@ -930,7 +1084,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Bernard Courtois',
     summaryKo: '갑상선 호르몬에 필요한 원소입니다.',
-    usesKo: ['소독', '사진', '영양제']
+    summaryEn: 'An element needed for thyroid hormones.',
+    usesKo: ['소독', '사진', '영양제'],
+    usesEn: ['Disinfectant', 'Photography', 'Supplements']
   },
   {
     atomicNumber: 54,
@@ -938,6 +1094,7 @@ export const ELEMENTS = [
     name: 'Xenon',
     nameKo: '제논',
     mass: 131.294,
+    electronegativity: 2.6,
     category: 'noble',
     group: 18,
     period: 5,
@@ -947,7 +1104,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'William Ramsay',
     summaryKo: '플라스마와 고성능 전구에 쓰이는 기체입니다.',
-    usesKo: ['자동차 전조등', '이온 추진']
+    summaryEn: 'A gas used in plasma displays and high-performance lamps.',
+    usesKo: ['자동차 전조등', '이온 추진'],
+    usesEn: ['Car headlights', 'Ion propulsion']
   },
   {
     atomicNumber: 55,
@@ -955,6 +1114,7 @@ export const ELEMENTS = [
     name: 'Cesium',
     nameKo: '세슘',
     mass: 132.905,
+    electronegativity: 0.79,
     category: 'alkali',
     group: 1,
     period: 6,
@@ -964,7 +1124,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Robert Bunsen',
     summaryKo: '초 정밀 원자 시계의 기준 원소입니다.',
-    usesKo: ['원자 시계', '광전지']
+    summaryEn: 'The reference element for ultra-precise atomic clocks.',
+    usesKo: ['원자 시계', '광전지'],
+    usesEn: ['Atomic clocks', 'Photocells']
   },
   {
     atomicNumber: 56,
@@ -972,6 +1134,7 @@ export const ELEMENTS = [
     name: 'Barium',
     nameKo: '바륨',
     mass: 137.328,
+    electronegativity: 0.89,
     category: 'alkaline',
     group: 2,
     period: 6,
@@ -981,7 +1144,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Wilhelm Scheele',
     summaryKo: '위장 엑스선 검사에 쓰이는 금속입니다.',
-    usesKo: ['엑스선 조영제', '불꽃놀이']
+    summaryEn: 'A metal used in gastrointestinal X-ray exams.',
+    usesKo: ['엑스선 조영제', '불꽃놀이'],
+    usesEn: ['X-ray contrast', 'Fireworks']
   },
   {
     atomicNumber: 57,
@@ -989,6 +1154,7 @@ export const ELEMENTS = [
     name: 'Lanthanum',
     nameKo: '란타넘',
     mass: 138.905,
+    electronegativity: 1.1,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -998,7 +1164,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Gustaf Mosander',
     summaryKo: '희토류 합금과 카메라 렌즈에 쓰입니다.',
-    usesKo: ['카메라 렌즈', '배터리 합금']
+    summaryEn: 'A rare earth used in alloys and camera lenses.',
+    usesKo: ['카메라 렌즈', '배터리 합금'],
+    usesEn: ['Camera lenses', 'Battery alloys']
   },
   {
     atomicNumber: 58,
@@ -1006,6 +1174,7 @@ export const ELEMENTS = [
     name: 'Cerium',
     nameKo: '세륨',
     mass: 140.116,
+    electronegativity: 1.12,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1015,7 +1184,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Martin Heinrich Klaproth',
     summaryKo: '불꽃을 잘 만드는 희토류 원소입니다.',
-    usesKo: ['라이터 돌', '연마제']
+    summaryEn: 'A rare earth that sparks easily when struck.',
+    usesKo: ['라이터 돌', '연마제'],
+    usesEn: ['Lighter flints', 'Polishing powders']
   },
   {
     atomicNumber: 59,
@@ -1023,6 +1194,7 @@ export const ELEMENTS = [
     name: 'Praseodymium',
     nameKo: '프라세오디뮴',
     mass: 140.908,
+    electronegativity: 1.13,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1032,7 +1204,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Auer von Welsbach',
     summaryKo: '자석과 유리 착색에 쓰이는 희토류입니다.',
-    usesKo: ['강한 자석', '유리 착색']
+    summaryEn: 'A rare earth used in magnets and glass coloring.',
+    usesKo: ['강한 자석', '유리 착색'],
+    usesEn: ['Strong magnets', 'Glass coloring']
   },
   {
     atomicNumber: 60,
@@ -1040,6 +1214,7 @@ export const ELEMENTS = [
     name: 'Neodymium',
     nameKo: '네오디뮴',
     mass: 144.242,
+    electronegativity: 1.14,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1049,7 +1224,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Auer von Welsbach',
     summaryKo: '가장 강한 영구 자석의 핵심 원소입니다.',
-    usesKo: ['강력한 자석', '레이저']
+    summaryEn: 'The key element in the strongest permanent magnets.',
+    usesKo: ['강력한 자석', '레이저'],
+    usesEn: ['Powerful magnets', 'Lasers']
   },
   {
     atomicNumber: 61,
@@ -1058,6 +1235,7 @@ export const ELEMENTS = [
     nameKo: '프로메튬',
     mass: 145,
     massIsApprox: true,
+    electronegativity: 1.13,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1067,7 +1245,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Chien Shiung Wu',
     summaryKo: '자연에서 거의 없는 방사성 희토류입니다.',
-    usesKo: ['야광 도료', '원자 전지']
+    summaryEn: 'A radioactive rare earth that is almost absent in nature.',
+    usesKo: ['야광 도료', '원자 전지'],
+    usesEn: ['Luminous paint', 'Atomic batteries']
   },
   {
     atomicNumber: 62,
@@ -1075,6 +1255,7 @@ export const ELEMENTS = [
     name: 'Samarium',
     nameKo: '사마륨',
     mass: 150.362,
+    electronegativity: 1.17,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1084,7 +1265,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lecoq de Boisbaudran',
     summaryKo: '자석과 원자로 제어봉에 쓰입니다.',
-    usesKo: ['사마륨 자석', '원자로']
+    summaryEn: 'Used in magnets and nuclear reactor control rods.',
+    usesKo: ['사마륨 자석', '원자로'],
+    usesEn: ['Samarium magnets', 'Reactors']
   },
   {
     atomicNumber: 63,
@@ -1092,6 +1275,7 @@ export const ELEMENTS = [
     name: 'Europium',
     nameKo: '유로퓸',
     mass: 151.964,
+    electronegativity: 1.2,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1101,7 +1285,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Eugène-Anatole Demarçay',
     summaryKo: '빨간 형광체로 화면의 색을 냅니다.',
-    usesKo: ['형광체', '위폐 감별']
+    summaryEn: 'A rare earth that produces red phosphor colors.',
+    usesKo: ['형광체', '위폐 감별'],
+    usesEn: ['Phosphors', 'Banknote detection']
   },
   {
     atomicNumber: 64,
@@ -1109,6 +1295,7 @@ export const ELEMENTS = [
     name: 'Gadolinium',
     nameKo: '가돌리늄',
     mass: 157.253,
+    electronegativity: 1.2,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1118,7 +1305,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Jean Charles Galissard de Marignac',
     summaryKo: 'MRI 조영제와 중성자 차폐에 쓰입니다.',
-    usesKo: ['MRI 조영제', '중성자 흡수']
+    summaryEn: 'Used in MRI contrast agents and neutron shielding.',
+    usesKo: ['MRI 조영제', '중성자 흡수'],
+    usesEn: ['MRI contrast', 'Neutron shielding']
   },
   {
     atomicNumber: 65,
@@ -1126,6 +1315,7 @@ export const ELEMENTS = [
     name: 'Terbium',
     nameKo: '터븀',
     mass: 158.925,
+    electronegativity: 1.1,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1135,7 +1325,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Gustaf Mosander',
     summaryKo: '초록색 형광체와 자기 변형 재료에 쓰입니다.',
-    usesKo: ['초록 형광체', '자기 센서']
+    summaryEn: 'Used in green phosphors and magnetostrictive materials.',
+    usesKo: ['초록 형광체', '자기 센서'],
+    usesEn: ['Green phosphors', 'Magnetic sensors']
   },
   {
     atomicNumber: 66,
@@ -1143,6 +1335,7 @@ export const ELEMENTS = [
     name: 'Dysprosium',
     nameKo: '디스프로슘',
     mass: 162.5,
+    electronegativity: 1.22,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1152,7 +1345,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lecoq de Boisbaudran',
     summaryKo: '고온에서도 자성을 유지하는 원소입니다.',
-    usesKo: ['전기차 모터', '레이저']
+    summaryEn: 'Keeps magnets strong at high temperatures.',
+    usesKo: ['전기차 모터', '레이저'],
+    usesEn: ['EV motor magnets', 'Lasers']
   },
   {
     atomicNumber: 67,
@@ -1160,6 +1355,7 @@ export const ELEMENTS = [
     name: 'Holmium',
     nameKo: '홀뮴',
     mass: 164.93,
+    electronegativity: 1.23,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1169,7 +1365,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Marc Delafontaine',
     summaryKo: '강한 자성을 띠며 의료 레이저에 쓰입니다.',
-    usesKo: ['의료 레이저', '자석']
+    summaryEn: 'Strongly magnetic, and used in medical lasers.',
+    usesKo: ['의료 레이저', '자석'],
+    usesEn: ['Medical lasers', 'Magnets']
   },
   {
     atomicNumber: 68,
@@ -1177,6 +1375,7 @@ export const ELEMENTS = [
     name: 'Erbium',
     nameKo: '어븀',
     mass: 167.259,
+    electronegativity: 1.24,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1186,7 +1385,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Gustaf Mosander',
     summaryKo: '광케이블 증폭기와 분홍 유리에 쓰입니다.',
-    usesKo: ['광섬유 증폭기', '유리 착색']
+    summaryEn: 'Used in fiber-optic amplifiers and pink glass.',
+    usesKo: ['광섬유 증폭기', '유리 착색'],
+    usesEn: ['Fiber amplifiers', 'Glass coloring']
   },
   {
     atomicNumber: 69,
@@ -1194,6 +1395,7 @@ export const ELEMENTS = [
     name: 'Thulium',
     nameKo: '툴륨',
     mass: 168.934,
+    electronegativity: 1.25,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1203,7 +1405,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Per Teodor Cleve',
     summaryKo: '휴대용 엑스선 장치와 레이저에 쓰입니다.',
-    usesKo: ['휴대 엑스선', '레이저']
+    summaryEn: 'Used in portable X-ray machines and lasers.',
+    usesKo: ['휴대 엑스선', '레이저'],
+    usesEn: ['Portable X-ray', 'Lasers']
   },
   {
     atomicNumber: 70,
@@ -1211,6 +1415,7 @@ export const ELEMENTS = [
     name: 'Ytterbium',
     nameKo: '이터븀',
     mass: 173.045,
+    electronegativity: 1.1,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1220,7 +1425,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Jean Charles Galissard de Marignac',
     summaryKo: '원자 시계와 레이저에 쓰이는 희토류입니다.',
-    usesKo: ['원자 시계', '레이저']
+    summaryEn: 'A rare earth used in atomic clocks and lasers.',
+    usesKo: ['원자 시계', '레이저'],
+    usesEn: ['Atomic clocks', 'Lasers']
   },
   {
     atomicNumber: 71,
@@ -1228,6 +1435,7 @@ export const ELEMENTS = [
     name: 'Lutetium',
     nameKo: '루테튬',
     mass: 174.967,
+    electronegativity: 1.27,
     category: 'lanthanide',
     group: 3,
     period: 6,
@@ -1237,7 +1445,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Georges Urbain',
     summaryKo: '가장 무거운 희토류로 촉매와 검출기에 쓰입니다.',
-    usesKo: ['석유 촉매', 'PET 검출기']
+    summaryEn: 'The heaviest rare earth, used in catalysts and detectors.',
+    usesKo: ['석유 촉매', 'PET 검출기'],
+    usesEn: ['Petroleum catalysts', 'PET detectors']
   },
   {
     atomicNumber: 72,
@@ -1245,6 +1455,7 @@ export const ELEMENTS = [
     name: 'Hafnium',
     nameKo: '하프늄',
     mass: 178.492,
+    electronegativity: 1.3,
     category: 'transition',
     group: 4,
     period: 6,
@@ -1254,7 +1465,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Dirk Coster',
     summaryKo: '원자로 제어봉과 반도체 절연막에 쓰입니다.',
-    usesKo: ['원자로 제어봉', '반도체 절연막']
+    summaryEn: 'Used in reactor control rods and chip insulation.',
+    usesKo: ['원자로 제어봉', '반도체 절연막'],
+    usesEn: ['Reactor rods', 'Chip insulation']
   },
   {
     atomicNumber: 73,
@@ -1262,6 +1475,7 @@ export const ELEMENTS = [
     name: 'Tantalum',
     nameKo: '탄탈럼',
     mass: 180.948,
+    electronegativity: 1.5,
     category: 'transition',
     group: 5,
     period: 6,
@@ -1271,7 +1485,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Anders Gustaf Ekeberg',
     summaryKo: '휴대전화 부품의 커패시터에 쓰입니다.',
-    usesKo: ['커패시터', '인공 관절']
+    summaryEn: 'Used in capacitors found in phones.',
+    usesKo: ['커패시터', '인공 관절'],
+    usesEn: ['Capacitors', 'Joint implants']
   },
   {
     atomicNumber: 74,
@@ -1279,6 +1495,7 @@ export const ELEMENTS = [
     name: 'Tungsten',
     nameKo: '텅스텐',
     mass: 183.841,
+    electronegativity: 2.36,
     category: 'transition',
     group: 6,
     period: 6,
@@ -1288,7 +1505,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Carl Wilhelm Scheele',
     summaryKo: '가장 높은 녹는점을 가진 금속입니다.',
-    usesKo: ['전구 필라멘트', '절삭 공구']
+    summaryEn: 'The metal with the highest melting point.',
+    usesKo: ['전구 필라멘트', '절삭 공구'],
+    usesEn: ['Light filaments', 'Cutting tools']
   },
   {
     atomicNumber: 75,
@@ -1296,6 +1515,7 @@ export const ELEMENTS = [
     name: 'Rhenium',
     nameKo: '레늄',
     mass: 186.207,
+    electronegativity: 1.9,
     category: 'transition',
     group: 7,
     period: 6,
@@ -1305,7 +1525,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Masataka Ogawa',
     summaryKo: '제트 엔진과 촉매에 쓰이는 고가 금속입니다.',
-    usesKo: ['제트 엔진 합금', '촉매']
+    summaryEn: 'A rare, expensive metal used in jet engines and catalysts.',
+    usesKo: ['제트 엔진 합금', '촉매'],
+    usesEn: ['Jet engine alloys', 'Catalysts']
   },
   {
     atomicNumber: 76,
@@ -1313,6 +1535,7 @@ export const ELEMENTS = [
     name: 'Osmium',
     nameKo: '오스뮴',
     mass: 190.233,
+    electronegativity: 2.2,
     category: 'transition',
     group: 8,
     period: 6,
@@ -1322,7 +1545,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Smithson Tennant',
     summaryKo: '가장 밀도가 높은 원소 중 하나입니다.',
-    usesKo: ['펜촉', '전기 접점']
+    summaryEn: 'One of the densest elements known.',
+    usesKo: ['펜촉', '전기 접점'],
+    usesEn: ['Pen tips', 'Electrical contacts']
   },
   {
     atomicNumber: 77,
@@ -1330,6 +1555,7 @@ export const ELEMENTS = [
     name: 'Iridium',
     nameKo: '이리듐',
     mass: 192.217,
+    electronegativity: 2.2,
     category: 'transition',
     group: 9,
     period: 6,
@@ -1339,7 +1565,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Smithson Tennant',
     summaryKo: '부식에 강해 스파크 플러그에 쓰입니다.',
-    usesKo: ['스파크 플러그', '촉매']
+    summaryEn: 'Corrosion-resistant and used in spark plugs.',
+    usesKo: ['스파크 플러그', '촉매'],
+    usesEn: ['Spark plugs', 'Catalysts']
   },
   {
     atomicNumber: 78,
@@ -1347,6 +1575,7 @@ export const ELEMENTS = [
     name: 'Platinum',
     nameKo: '백금',
     mass: 195.085,
+    electronegativity: 2.28,
     category: 'transition',
     group: 10,
     period: 6,
@@ -1356,7 +1585,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Antonio de Ulloa',
     summaryKo: '귀금속으로 촉매와 장신구에 쓰입니다.',
-    usesKo: ['촉매', '장신구']
+    summaryEn: 'A precious metal used in catalysts and jewelry.',
+    usesKo: ['촉매', '장신구'],
+    usesEn: ['Catalysts', 'Jewelry']
   },
   {
     atomicNumber: 79,
@@ -1364,6 +1595,7 @@ export const ELEMENTS = [
     name: 'Gold',
     nameKo: '금',
     mass: 196.967,
+    electronegativity: 2.54,
     category: 'transition',
     group: 11,
     period: 6,
@@ -1373,7 +1605,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '부식하지 않는 귀금속으로 전자 부품에도 쓰입니다.',
-    usesKo: ['장신구', '전자 접점']
+    summaryEn: 'A corrosion-free precious metal also used in electronics.',
+    usesKo: ['장신구', '전자 접점'],
+    usesEn: ['Jewelry', 'Electronic contacts']
   },
   {
     atomicNumber: 80,
@@ -1381,6 +1615,7 @@ export const ELEMENTS = [
     name: 'Mercury',
     nameKo: '수은',
     mass: 200.592,
+    electronegativity: 2,
     category: 'transition',
     group: 12,
     period: 6,
@@ -1390,7 +1625,9 @@ export const ELEMENTS = [
     stateAtRoom: 'liquid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '상온에서 액체인 유일한 금속입니다.',
-    usesKo: ['형광등', '온도계']
+    summaryEn: 'The only metal that is liquid at room temperature.',
+    usesKo: ['형광등', '온도계'],
+    usesEn: ['Fluorescent lamps', 'Thermometers']
   },
   {
     atomicNumber: 81,
@@ -1398,6 +1635,7 @@ export const ELEMENTS = [
     name: 'Thallium',
     nameKo: '탈륨',
     mass: 204.38,
+    electronegativity: 1.62,
     category: 'postTransition',
     group: 13,
     period: 6,
@@ -1407,7 +1645,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'William Crookes',
     summaryKo: '독성이 강한 무른 금속입니다.',
-    usesKo: ['적외선 검출기', '특수 유리']
+    summaryEn: 'A soft metal with strong toxicity.',
+    usesKo: ['적외선 검출기', '특수 유리'],
+    usesEn: ['Infrared detectors', 'Special glass']
   },
   {
     atomicNumber: 82,
@@ -1415,6 +1655,7 @@ export const ELEMENTS = [
     name: 'Lead',
     nameKo: '납',
     mass: 207.21,
+    electronegativity: 1.87,
     category: 'postTransition',
     group: 14,
     period: 6,
@@ -1424,7 +1665,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: '고대부터 알려짐',
     summaryKo: '무겁고 무른 금속으로 방사선 차폐에 쓰입니다.',
-    usesKo: ['방사선 차폐', '납축전지']
+    summaryEn: 'A heavy, soft metal used for radiation shielding.',
+    usesKo: ['방사선 차폐', '납축전지'],
+    usesEn: ['Radiation shielding', 'Lead batteries']
   },
   {
     atomicNumber: 83,
@@ -1432,6 +1675,7 @@ export const ELEMENTS = [
     name: 'Bismuth',
     nameKo: '비스무트',
     mass: 208.98,
+    electronegativity: 2.02,
     category: 'postTransition',
     group: 15,
     period: 6,
@@ -1441,7 +1685,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Claude François Geoffroy',
     summaryKo: '무독성 대체 재료로 쓰이는 결정 금속입니다.',
-    usesKo: ['저온 합금', '위장약']
+    summaryEn: 'A crystalline metal used as a non-toxic substitute.',
+    usesKo: ['저온 합금', '위장약'],
+    usesEn: ['Low-melting alloys', 'Stomach medicine']
   },
   {
     atomicNumber: 84,
@@ -1450,6 +1696,7 @@ export const ELEMENTS = [
     nameKo: '폴로늄',
     mass: 209,
     massIsApprox: true,
+    electronegativity: 2,
     category: 'postTransition',
     group: 16,
     period: 6,
@@ -1459,7 +1706,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Pierre Curie',
     summaryKo: '방사성이 매우 강한 금속입니다.',
-    usesKo: ['정전기 제거기', '우주선 열원']
+    summaryEn: 'A highly radioactive metal.',
+    usesKo: ['정전기 제거기', '우주선 열원'],
+    usesEn: ['Static eliminators', 'Space heat sources']
   },
   {
     atomicNumber: 85,
@@ -1468,6 +1717,7 @@ export const ELEMENTS = [
     nameKo: '아스타틴',
     mass: 210,
     massIsApprox: true,
+    electronegativity: 2.2,
     category: 'halogen',
     group: 17,
     period: 6,
@@ -1477,7 +1727,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Dale R. Corson',
     summaryKo: '자연에 극소량만 존재하는 할로겐입니다.',
-    usesKo: ['연구용', '암 치료 연구']
+    summaryEn: 'A halogen that exists in nature only in tiny amounts.',
+    usesKo: ['연구용', '암 치료 연구'],
+    usesEn: ['Research', 'Cancer research']
   },
   {
     atomicNumber: 86,
@@ -1486,6 +1738,7 @@ export const ELEMENTS = [
     nameKo: '라돈',
     mass: 222,
     massIsApprox: true,
+    electronegativity: 2.2,
     category: 'noble',
     group: 18,
     period: 6,
@@ -1495,7 +1748,9 @@ export const ELEMENTS = [
     stateAtRoom: 'gas',
     discoveredBy: 'Friedrich Ernst Dorn',
     summaryKo: '지하에서 발생하는 방사성 기체입니다.',
-    usesKo: ['암 치료 연구', '지질 조사']
+    summaryEn: 'A radioactive gas that seeps from the ground.',
+    usesKo: ['암 치료 연구', '지질 조사'],
+    usesEn: ['Cancer research', 'Geological surveys']
   },
   {
     atomicNumber: 87,
@@ -1504,6 +1759,7 @@ export const ELEMENTS = [
     nameKo: '프랑슘',
     mass: 223,
     massIsApprox: true,
+    electronegativity: 0.79,
     category: 'alkali',
     group: 1,
     period: 7,
@@ -1513,7 +1769,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Marguerite Perey',
     summaryKo: '가장 불안정한 알칼리 금속입니다.',
-    usesKo: ['원자 시계 연구', '분광 연구']
+    summaryEn: 'The most unstable alkali metal.',
+    usesKo: ['원자 시계 연구', '분광 연구'],
+    usesEn: ['Clock research', 'Spectroscopy']
   },
   {
     atomicNumber: 88,
@@ -1522,6 +1780,7 @@ export const ELEMENTS = [
     nameKo: '라듐',
     mass: 226,
     massIsApprox: true,
+    electronegativity: 0.9,
     category: 'alkaline',
     group: 2,
     period: 7,
@@ -1531,7 +1790,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Pierre Curie',
     summaryKo: '초기 야광 도료에 쓰였던 방사성 금속입니다.',
-    usesKo: ['암 치료 연구', '방사선원']
+    summaryEn: 'A radioactive metal once used in glowing paint.',
+    usesKo: ['암 치료 연구', '방사선원'],
+    usesEn: ['Cancer research', 'Radiation sources']
   },
   {
     atomicNumber: 89,
@@ -1540,6 +1801,7 @@ export const ELEMENTS = [
     nameKo: '악티늄',
     mass: 227,
     massIsApprox: true,
+    electronegativity: 1.1,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1549,7 +1811,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Friedrich Oskar Giesel',
     summaryKo: '악티넘족의 이름을 준 방사성 원소입니다.',
-    usesKo: ['중성자원', '암 치료 연구']
+    summaryEn: 'A radioactive element that gave its name to the actinides.',
+    usesKo: ['중성자원', '암 치료 연구'],
+    usesEn: ['Neutron sources', 'Cancer research']
   },
   {
     atomicNumber: 90,
@@ -1557,6 +1821,7 @@ export const ELEMENTS = [
     name: 'Thorium',
     nameKo: '토륨',
     mass: 232.038,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1566,7 +1831,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Jöns Jakob Berzelius',
     summaryKo: '핵연료 후보로 연구되는 방사성 금속입니다.',
-    usesKo: ['내화 세라믹', '핵연료 연구']
+    summaryEn: 'A radioactive metal studied as a nuclear fuel.',
+    usesKo: ['내화 세라믹', '핵연료 연구'],
+    usesEn: ['Heat-proof ceramics', 'Fuel research']
   },
   {
     atomicNumber: 91,
@@ -1574,6 +1841,7 @@ export const ELEMENTS = [
     name: 'Protactinium',
     nameKo: '프로트악티늄',
     mass: 231.036,
+    electronegativity: 1.5,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1583,7 +1851,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'William Crookes',
     summaryKo: '우라늄 다음으로 무거운 천연 원소입니다.',
-    usesKo: ['연구용', '방사선원']
+    summaryEn: 'The heaviest natural element after uranium.',
+    usesKo: ['연구용', '방사선원'],
+    usesEn: ['Research', 'Radiation sources']
   },
   {
     atomicNumber: 92,
@@ -1591,6 +1861,7 @@ export const ELEMENTS = [
     name: 'Uranium',
     nameKo: '우라늄',
     mass: 238.029,
+    electronegativity: 1.38,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1600,7 +1871,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Martin Heinrich Klaproth',
     summaryKo: '핵발전의 주 연료인 방사성 금속입니다.',
-    usesKo: ['핵연료', '방사선 차폐']
+    summaryEn: 'The main fuel of nuclear power.',
+    usesKo: ['핵연료', '방사선 차폐'],
+    usesEn: ['Nuclear fuel', 'Radiation shielding']
   },
   {
     atomicNumber: 93,
@@ -1609,6 +1882,7 @@ export const ELEMENTS = [
     nameKo: '넵투늄',
     mass: 237,
     massIsApprox: true,
+    electronegativity: 1.36,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1618,7 +1892,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Edwin McMillan',
     summaryKo: '우라늄보다 무거운 첫 초우라늄 원소입니다.',
-    usesKo: ['중성자 검출기', '연구']
+    summaryEn: 'The first transuranium element, heavier than uranium.',
+    usesKo: ['중성자 검출기', '연구'],
+    usesEn: ['Neutron detectors', 'Research']
   },
   {
     atomicNumber: 94,
@@ -1627,6 +1903,7 @@ export const ELEMENTS = [
     nameKo: '플루토늄',
     mass: 244,
     massIsApprox: true,
+    electronegativity: 1.28,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1636,7 +1913,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Glenn T. Seaborg',
     summaryKo: '핵연료와 원자력 전지에 쓰입니다.',
-    usesKo: ['핵연료', '우주선 전원']
+    summaryEn: 'Used in nuclear fuel and nuclear batteries.',
+    usesKo: ['핵연료', '우주선 전원'],
+    usesEn: ['Nuclear fuel', 'Space power']
   },
   {
     atomicNumber: 95,
@@ -1645,6 +1924,7 @@ export const ELEMENTS = [
     nameKo: '아메리슘',
     mass: 243,
     massIsApprox: true,
+    electronegativity: 1.13,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1654,7 +1934,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Glenn T. Seaborg',
     summaryKo: '연기 감지기의 이온화원으로 쓰입니다.',
-    usesKo: ['연기 감지기', '방사선원']
+    summaryEn: 'Used as the ionization source in smoke detectors.',
+    usesKo: ['연기 감지기', '방사선원'],
+    usesEn: ['Smoke detectors', 'Radiation sources']
   },
   {
     atomicNumber: 96,
@@ -1663,6 +1945,7 @@ export const ELEMENTS = [
     nameKo: '퀴륨',
     mass: 247,
     massIsApprox: true,
+    electronegativity: 1.28,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1672,7 +1955,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Glenn T. Seaborg',
     summaryKo: '방사선 에너지원으로 연구되는 원소입니다.',
-    usesKo: ['우주선 전원', '분석 기기']
+    summaryEn: 'A radioactive element studied as an energy source.',
+    usesKo: ['우주선 전원', '분석 기기'],
+    usesEn: ['Space power', 'Analyzers']
   },
   {
     atomicNumber: 97,
@@ -1681,6 +1966,7 @@ export const ELEMENTS = [
     nameKo: '버클륨',
     mass: 247,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1690,7 +1976,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '연구용으로 극소량만 만들어지는 원소입니다.',
-    usesKo: ['연구용', '초원소 합성']
+    summaryEn: 'Made only in tiny amounts for research.',
+    usesKo: ['연구용', '초원소 합성'],
+    usesEn: ['Research', 'Superheavy synthesis']
   },
   {
     atomicNumber: 98,
@@ -1699,6 +1987,7 @@ export const ELEMENTS = [
     nameKo: '캘리포늄',
     mass: 251,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1708,7 +1997,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '중성자원으로 쓰이는 방사성 원소입니다.',
-    usesKo: ['중성자원', '금속 탐지']
+    summaryEn: 'A radioactive element used as a neutron source.',
+    usesKo: ['중성자원', '금속 탐지'],
+    usesEn: ['Neutron sources', 'Metal detection']
   },
   {
     atomicNumber: 99,
@@ -1717,6 +2008,7 @@ export const ELEMENTS = [
     nameKo: '아인슈타이늄',
     mass: 252,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1726,7 +2018,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '1952년 폭발 잔해에서 발견된 원소입니다.',
-    usesKo: ['연구용', '형광 분석']
+    summaryEn: 'Found in 1952 in the debris of a nuclear test.',
+    usesKo: ['연구용', '형광 분석'],
+    usesEn: ['Research', 'Fluorescence']
   },
   {
     atomicNumber: 100,
@@ -1735,6 +2029,7 @@ export const ELEMENTS = [
     nameKo: '페르뮴',
     mass: 257,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1744,7 +2039,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '1952년 수소폭탄 실험에서 처음 발견되었습니다.',
-    usesKo: ['연구용', '신소재 연구']
+    summaryEn: 'First found in 1952 after a hydrogen bomb test.',
+    usesKo: ['연구용', '신소재 연구'],
+    usesEn: ['Research', 'Materials research']
   },
   {
     atomicNumber: 101,
@@ -1753,6 +2050,7 @@ export const ELEMENTS = [
     nameKo: '멘델레븀',
     mass: 258,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1762,7 +2060,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '1955년 처음 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'First made atom by atom in 1955.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 102,
@@ -1771,6 +2071,7 @@ export const ELEMENTS = [
     nameKo: '노벨륨',
     mass: 259,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1780,7 +2081,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '가속기에서 만드는 인공 방사성 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial radioactive element made in accelerators.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 103,
@@ -1789,6 +2092,7 @@ export const ELEMENTS = [
     nameKo: '로렌슘',
     mass: 266,
     massIsApprox: true,
+    electronegativity: 1.3,
     category: 'actinide',
     group: 3,
     period: 7,
@@ -1798,7 +2102,9 @@ export const ELEMENTS = [
     stateAtRoom: 'solid',
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '악티넘족의 마지막 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'The last element of the actinide series.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 104,
@@ -1817,7 +2123,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '1964년 합성된 첫 초악티늄 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'The first transactinide, synthesized in 1964.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 105,
@@ -1836,7 +2144,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '1967년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1967.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 106,
@@ -1855,7 +2165,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Lawrence Berkeley National Laboratory',
     summaryKo: '1974년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1974.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 107,
@@ -1874,7 +2186,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Gesellschaft für Schwerionenforschung',
     summaryKo: '1981년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1981.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 108,
@@ -1893,7 +2207,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Gesellschaft für Schwerionenforschung',
     summaryKo: '1984년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1984.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 109,
@@ -1912,7 +2228,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Gesellschaft für Schwerionenforschung',
     summaryKo: '1982년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1982.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 110,
@@ -1931,7 +2249,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Gesellschaft für Schwerionenforschung',
     summaryKo: '1994년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1994.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 111,
@@ -1950,7 +2270,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Gesellschaft für Schwerionenforschung',
     summaryKo: '1994년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1994.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 112,
@@ -1969,7 +2291,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Gesellschaft für Schwerionenforschung',
     summaryKo: '1996년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1996.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 113,
@@ -1988,7 +2312,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'RIKEN',
     summaryKo: '2003년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 2003.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 114,
@@ -2007,7 +2333,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '1998년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 1998.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 115,
@@ -2026,7 +2354,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '2003년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 2003.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 116,
@@ -2045,7 +2375,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '2000년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 2000.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 117,
@@ -2064,7 +2396,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '2010년 합성된 인공 원소입니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'An artificial element synthesized in 2010.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   },
   {
     atomicNumber: 118,
@@ -2083,7 +2417,9 @@ export const ELEMENTS = [
     statePredicted: true,
     discoveredBy: 'Joint Institute for Nuclear Research',
     summaryKo: '가장 무거운 원소로, 합성으로만 얻습니다.',
-    usesKo: ['연구용', '핵물리 실험']
+    summaryEn: 'The heaviest element, made only by synthesis.',
+    usesKo: ['연구용', '핵물리 실험'],
+    usesEn: ['Research', 'Nuclear physics']
   }
 ];
 

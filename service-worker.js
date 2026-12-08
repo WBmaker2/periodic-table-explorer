@@ -10,18 +10,22 @@ const ASSETS = [
   './styles.css',
   './manifest.webmanifest',
   './data/elements.js',
+  './data/i18n.js',
   './data/reactions.js',
+  './data/reactions-en.js',
   './data/timeline.js',
   './data/updates.js',
   './js/app.js',
   './js/detail.js',
   './js/filters.js',
+  './js/i18n.js',
   './js/quiz.js',
   './js/reactions.js',
   './js/search.js',
   './js/storage.js',
   './js/table.js',
   './js/timeline.js',
+  './js/trends.js',
   './js/url-state.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -30,10 +34,13 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
   );
+});
+
+// 새 버전이 준비되면 페이지가 사용자 확인 후 SKIP_WAITING을 보낸다.
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

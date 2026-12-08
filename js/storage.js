@@ -6,17 +6,20 @@ export const DEFAULT_STATE = {
   favorites: [],
   explored: [],
   quiz: { highScore: 0, plays: 0 },
-  settings: { animation: true, view: 'table', category: 'all', theme: 'system' }
+  stats: {},
+  settings: { animation: true, view: 'table', category: 'all', theme: 'system', language: 'ko' }
 };
 
 const VIEWS = new Set(['table', 'cards']);
 const THEMES = new Set(['system', 'light', 'dark']);
+const LANGUAGES = new Set(['ko', 'en']);
 
 function defaultState() {
   return {
     favorites: [],
     explored: [],
     quiz: { ...DEFAULT_STATE.quiz },
+    stats: {},
     settings: { ...DEFAULT_STATE.settings }
   };
 }
@@ -30,6 +33,22 @@ function uniqueNumbers(value) {
 
 function nonNegativeInteger(value) {
   return Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+function sanitizeStats(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+
+  const stats = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const z = Number(key);
+    if (!Number.isInteger(z) || z < 1 || z > 118) continue;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+
+    const correct = nonNegativeInteger(value.correct);
+    const wrong = nonNegativeInteger(value.wrong);
+    if (correct > 0 || wrong > 0) stats[z] = { correct, wrong };
+  }
+  return stats;
 }
 
 /** 저장된 원시 값을 안전한 상태 객체로 복구한다. */
@@ -47,11 +66,13 @@ export function sanitizeState(raw) {
       highScore: nonNegativeInteger(quiz.highScore),
       plays: nonNegativeInteger(quiz.plays)
     },
+    stats: sanitizeStats(raw.stats),
     settings: {
       animation: typeof settings.animation === 'boolean' ? settings.animation : base.settings.animation,
       view: VIEWS.has(settings.view) ? settings.view : base.settings.view,
       category: typeof settings.category === 'string' && settings.category ? settings.category : base.settings.category,
-      theme: THEMES.has(settings.theme) ? settings.theme : base.settings.theme
+      theme: THEMES.has(settings.theme) ? settings.theme : base.settings.theme,
+      language: LANGUAGES.has(settings.language) ? settings.language : base.settings.language
     }
   };
 }
@@ -102,6 +123,7 @@ export function createStore(storage = safeLocalStorage()) {
         favorites: [...state.favorites],
         explored: [...state.explored],
         quiz: { ...state.quiz },
+        stats: Object.fromEntries(Object.entries(state.stats).map(([z, value]) => [z, { ...value }])),
         settings: { ...state.settings }
       };
     },

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>주기율표 탐구</title>
+  <title data-i18n="app.title">주기율표 탐구</title>
   <meta name="description" content="118개 원소를 탐구하고 전자 껍질 애니메이션과 퀴즈로 익히는 인터랙티브 주기율표" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1115" />
@@ -26,29 +26,41 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#explore-screen">본문으로 바로가기</a>
+  <a class="skip-link" href="#explore-screen" data-i18n="nav.skip">본문으로 바로가기</a>
 
   <header class="app-header">
     <div class="app-header__inner">
       <div class="app-header__titles">
-        <h1 class="app-title">주기율표 탐구</h1>
-        <p class="app-subtitle">118개 원소를 둘러보고, 전자 껍질과 퀴즈로 익혀요</p>
+        <h1 class="app-title" data-i18n="app.title">주기율표 탐구</h1>
+        <p class="app-subtitle" data-i18n="app.subtitle">118개 원소를 둘러보고, 전자 껍질과 퀴즈로 익혀요</p>
       </div>
-      <button id="theme-toggle" class="btn btn--quiet theme-toggle" type="button">테마: 시스템</button>
+      <div class="app-header__actions">
+        <button id="language-toggle" class="btn btn--quiet" type="button" aria-label="언어 바꾸기">한국어</button>
+        <button id="theme-toggle" class="btn btn--quiet theme-toggle" type="button">테마: 시스템</button>
+      </div>
     </div>
   </header>
 
+  <div id="update-banner" class="update-banner" role="status" hidden>
+    <p class="update-banner__text" data-i18n="updateBanner.text">새 버전이 준비되었습니다.</p>
+    <div class="update-banner__actions">
+      <button id="update-apply" class="btn" type="button" data-i18n="updateBanner.apply">지금 업데이트</button>
+      <button id="update-dismiss" class="btn btn--quiet" type="button" data-i18n="updateBanner.dismiss">나중에</button>
+    </div>
+  </div>
+
   <main id="explore-screen" class="screen" tabindex="-1">
     <div class="shell">
-      <section class="toolbar" aria-label="탐구 도구">
+      <section class="toolbar" aria-label="탐구 도구" data-i18n-aria="toolbar.label">
         <form id="search-form" class="search" role="search">
-          <label class="sr-only" for="search-input">원소 검색</label>
+          <label class="sr-only" for="search-input" data-i18n="search.label">원소 검색</label>
           <input
             id="search-input"
             class="search__input"
             type="search"
             name="q"
             placeholder="이름, 기호, 원자번호 검색"
+            data-i18n-placeholder="search.placeholder"
             autocomplete="off"
             spellcheck="false"
             role="combobox"
@@ -56,36 +68,59 @@
             aria-controls="search-results"
             aria-autocomplete="list"
           />
-          <div id="search-results" class="search-results" role="listbox" aria-label="검색 결과" hidden></div>
+          <div id="search-results" class="search-results" role="listbox" aria-label="검색 결과" data-i18n-aria="search.results" hidden></div>
         </form>
-        <button id="quiz-button" class="btn" type="button">퀴즈</button>
-        <button id="reactions-button" class="btn" type="button" aria-haspopup="dialog">반응</button>
-        <button id="favorites-filter" class="btn btn--quiet" type="button" aria-pressed="false">☆ 즐겨찾기만</button>
+        <button id="quiz-button" class="btn" type="button" data-i18n="nav.quiz">퀴즈</button>
+        <button id="reactions-button" class="btn" type="button" aria-haspopup="dialog" data-i18n="nav.reactions">반응</button>
+        <button id="favorites-filter" class="btn btn--quiet" type="button" aria-pressed="false" data-i18n="nav.favoritesOnly">☆ 즐겨찾기만</button>
         <p id="explore-progress" class="progress-text">탐구 0 / 118</p>
       </section>
 
       <div id="compare-tray" class="compare-tray" hidden>
-        <span class="compare-tray__label">비교</span>
+        <span class="compare-tray__label" data-i18n="compare.label">비교</span>
         <div id="compare-chips" class="compare-tray__chips"></div>
-        <button id="compare-open" class="btn" type="button" disabled>비교하기</button>
-        <button id="compare-clear" class="btn btn--quiet" type="button">비우기</button>
+        <button id="compare-open" class="btn" type="button" disabled data-i18n="compare.open">비교하기</button>
+        <button id="compare-clear" class="btn btn--quiet" type="button" data-i18n="compare.clear">비우기</button>
       </div>
 
-      <section id="legend" class="legend" aria-label="원소 분류 범례"></section>
+      <section id="legend" class="legend" aria-label="원소 분류 범례" data-i18n-aria="legend.label"></section>
 
       <details id="filter-panel" class="filters">
-        <summary class="filters__summary">필터 <span id="filter-count" class="filters__count" aria-live="polite"></span></summary>
+        <summary class="filters__summary">
+          <span data-i18n="filter.title">필터</span>
+          <span id="filter-count" class="filters__count" aria-live="polite"></span>
+        </summary>
         <div id="filter-body" class="filters__body"></div>
       </details>
       <p id="filter-empty" class="filter-empty" hidden></p>
 
-      <div class="view-toggle" role="group" aria-label="보기 방식">
-        <button id="view-cards" class="view-toggle__button" type="button" aria-pressed="true">목록</button>
-        <button id="view-table" class="view-toggle__button" type="button" aria-pressed="false">표</button>
+      <div class="board-controls">
+        <div class="view-toggle" role="group" aria-label="보기 방식" data-i18n-aria="view.group">
+          <button id="view-cards" class="view-toggle__button" type="button" aria-pressed="true" data-i18n="view.cards">목록</button>
+          <button id="view-table" class="view-toggle__button" type="button" aria-pressed="false" data-i18n="view.table">표</button>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="표시 방식" data-i18n-aria="mode.group">
+          <button id="mode-category" class="view-toggle__button" type="button" aria-pressed="true" data-i18n="mode.categories">분류</button>
+          <button id="mode-trend" class="view-toggle__button" type="button" aria-pressed="false" data-i18n="mode.trends">경향</button>
+        </div>
+      </div>
+
+      <div id="trend-controls" class="trend-controls" hidden>
+        <label class="trend-controls__label" for="trend-select" data-i18n="trend.label">경향 지표</label>
+        <select id="trend-select" class="trend-select"></select>
+        <div class="trend-legend">
+          <div id="trend-gradient" class="trend-legend__gradient" aria-hidden="true"></div>
+          <div class="trend-legend__labels">
+            <span id="trend-min"></span>
+            <span id="trend-max"></span>
+          </div>
+          <p id="trend-description" class="trend-legend__desc"></p>
+          <p id="trend-missing" class="trend-legend__missing" hidden></p>
+        </div>
       </div>
 
       <div id="table-scroll" class="table-scroll">
-        <div id="periodic-table" class="periodic-table" role="grid" aria-label="주기율표"></div>
+        <div id="periodic-table" class="periodic-table" role="grid" aria-label="주기율표" data-i18n-aria="table.label"></div>
       </div>
 
       <div id="element-cards" class="element-cards"></div>
@@ -97,8 +132,8 @@
   <dialog id="detail-sheet" class="detail-sheet" aria-labelledby="detail-sheet-title">
     <div class="detail-sheet__handle" aria-hidden="true"></div>
     <div class="detail-sheet__header">
-      <h2 id="detail-sheet-title" class="sr-only">원소 상세</h2>
-      <button id="detail-sheet-close" class="btn btn--quiet" type="button">닫기</button>
+      <h2 id="detail-sheet-title" class="sr-only" data-i18n="detail.sheetTitle">원소 상세</h2>
+      <button id="detail-sheet-close" class="btn btn--quiet" type="button" data-i18n="detail.close">닫기</button>
     </div>
     <div id="detail-sheet-content" class="detail-sheet__content"></div>
   </dialog>
@@ -107,7 +142,7 @@
     <div class="shell">
       <div class="quiz">
         <header class="quiz__bar">
-          <button id="quiz-exit" class="btn btn--quiet" type="button">나가기</button>
+          <button id="quiz-exit" class="btn btn--quiet" type="button" data-i18n="quiz.exit">나가기</button>
           <div class="quiz__status">
             <p id="quiz-progress-text" class="quiz__progress-text"></p>
             <p id="quiz-score" class="quiz__score"></p>
@@ -118,6 +153,7 @@
           class="quiz__progress"
           role="progressbar"
           aria-label="퀴즈 진행률"
+          data-i18n-aria="quiz.progress"
           aria-valuemin="0"
           aria-valuemax="10"
           aria-valuenow="0"
@@ -131,81 +167,92 @@
   </main>
 
   <dialog id="quiz-exit-dialog" class="quiz-exit-dialog" aria-labelledby="quiz-exit-title">
-    <h2 id="quiz-exit-title" class="dialog-title">퀴즈를 그만둘까요?</h2>
-    <p>지금 나가면 이번 점수는 저장되지 않습니다.</p>
+    <h2 id="quiz-exit-title" class="dialog-title" data-i18n="quiz.exitTitle">퀴즈를 그만둘까요?</h2>
+    <p data-i18n="quiz.exitText">지금 나가면 이번 점수는 저장되지 않습니다.</p>
     <div class="dialog-actions dialog-actions--split">
-      <button id="quiz-exit-cancel" class="btn" type="button">계속 풀기</button>
-      <button id="quiz-exit-confirm" class="btn btn--danger" type="button">나가기</button>
+      <button id="quiz-exit-cancel" class="btn" type="button" data-i18n="quiz.keepGoing">계속 풀기</button>
+      <button id="quiz-exit-confirm" class="btn btn--danger" type="button" data-i18n="quiz.exitConfirm">나가기</button>
     </div>
   </dialog>
 
   <footer class="app-footer">
-    <p class="app-footer__note">주기율표 탐구 · 서버 없이 동작하는 정적 웹 앱</p>
+    <p class="app-footer__note" data-i18n="nav.footerNote">주기율표 탐구 · 서버 없이 동작하는 정적 웹 앱</p>
     <div class="app-footer__actions">
-      <button id="timeline-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">타임라인</button>
-      <button id="teacher-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">교사 모드</button>
-      <button id="updates-button" class="btn btn--quiet" type="button" aria-haspopup="dialog">업데이트 내역</button>
+      <button id="timeline-button" class="btn btn--quiet" type="button" aria-haspopup="dialog" data-i18n="nav.timeline">타임라인</button>
+      <button id="teacher-button" class="btn btn--quiet" type="button" aria-haspopup="dialog" data-i18n="nav.teacher">교사 모드</button>
+      <button id="updates-button" class="btn btn--quiet" type="button" aria-haspopup="dialog" data-i18n="nav.updates">업데이트 내역</button>
     </div>
   </footer>
 
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
   <dialog id="updates-dialog" class="updates-dialog" aria-labelledby="updates-title">
-    <h2 id="updates-title" class="dialog-title">업데이트 내역</h2>
+    <h2 id="updates-title" class="dialog-title" data-i18n="updates.title">업데이트 내역</h2>
     <ol id="updates-list" class="updates-list"></ol>
     <form method="dialog" class="dialog-actions">
-      <button class="btn" type="submit">닫기</button>
+      <button class="btn" type="submit" data-i18n="common.close">닫기</button>
     </form>
   </dialog>
 
   <dialog id="timeline-dialog" class="timeline-dialog" aria-labelledby="timeline-title">
-    <h2 id="timeline-title" class="dialog-title">원소 발견 연표</h2>
-    <p class="timeline__lead">원소가 처음 확인된 대표 연도 순서입니다. 고대부터 쓰인 원소는 '고대'로 묶었고, 연도에는 이견이 있을 수 있습니다.</p>
+    <h2 id="timeline-title" class="dialog-title" data-i18n="timeline.title">원소 발견 연표</h2>
+    <p class="timeline__lead" data-i18n="timeline.lead">원소가 처음 확인된 대표 연도 순서입니다. 고대부터 쓰인 원소는 '고대'로 묶었고, 연도에는 이견이 있을 수 있습니다.</p>
     <div id="timeline-content" class="timeline__content"></div>
     <form method="dialog" class="dialog-actions">
-      <button class="btn" type="submit">닫기</button>
+      <button class="btn" type="submit" data-i18n="common.close">닫기</button>
     </form>
   </dialog>
 
   <dialog id="compare-dialog" class="compare-dialog" aria-labelledby="compare-title">
-    <h2 id="compare-title" class="dialog-title">원소 비교</h2>
+    <h2 id="compare-title" class="dialog-title" data-i18n="compare.title">원소 비교</h2>
     <div id="compare-content" class="compare-dialog__content"></div>
     <form method="dialog" class="dialog-actions">
-      <button class="btn" type="submit">닫기</button>
+      <button class="btn" type="submit" data-i18n="common.close">닫기</button>
     </form>
   </dialog>
 
   <dialog id="reactions-dialog" class="reactions-dialog" aria-labelledby="reactions-title">
-    <h2 id="reactions-title" class="dialog-title">반응 시연</h2>
-    <p class="reactions__lead">원소 두 개를 고르면 대표 반응을 보여 줍니다.</p>
+    <h2 id="reactions-title" class="dialog-title" data-i18n="reactions.title">반응 시연</h2>
+    <p class="reactions__lead" data-i18n="reactions.lead">원소 두 개를 고르면 대표 반응을 보여 줍니다.</p>
     <div class="reactions__picker">
-      <label for="reaction-a">첫 번째 원소</label>
+      <label for="reaction-a" data-i18n="reactions.first">첫 번째 원소</label>
       <select id="reaction-a"></select>
-      <label for="reaction-b">두 번째 원소</label>
+      <label for="reaction-b" data-i18n="reactions.second">두 번째 원소</label>
       <select id="reaction-b"></select>
-      <button id="reaction-show" class="btn" type="button">반응 보기</button>
+      <button id="reaction-show" class="btn" type="button" data-i18n="reactions.show">반응 보기</button>
     </div>
     <div id="reaction-result" class="reactions__result" aria-live="polite"></div>
-    <h3 class="reactions__subtitle">예시 반응</h3>
+    <h3 class="reactions__subtitle" data-i18n="reactions.examples">예시 반응</h3>
     <ul id="reaction-examples" class="reactions__examples"></ul>
     <form method="dialog" class="dialog-actions">
-      <button class="btn" type="submit">닫기</button>
+      <button class="btn" type="submit" data-i18n="common.close">닫기</button>
     </form>
   </dialog>
 
   <dialog id="teacher-dialog" class="teacher-dialog" aria-labelledby="teacher-title">
-    <h2 id="teacher-title" class="dialog-title">교사 모드 · 빈칸 주기율표</h2>
+    <h2 id="teacher-title" class="dialog-title" data-i18n="teacher.title">교사 모드 · 빈칸 주기율표</h2>
     <fieldset class="teacher-options">
-      <legend class="sr-only">학습지 옵션</legend>
-      <label><input type="checkbox" id="hide-symbol" /> 기호 숨기기</label>
-      <label><input type="checkbox" id="hide-name" /> 이름 숨기기</label>
-      <label><input type="checkbox" id="hide-number" /> 원자번호 숨기기</label>
-      <label><input type="checkbox" id="include-answer-key" checked /> 정답지 포함</label>
+      <legend class="sr-only" data-i18n="teacher.legend">학습지 옵션</legend>
+      <label class="teacher-options__type"><span data-i18n="teacher.type">문제 유형</span>
+        <select id="worksheet-type">
+          <option value="symbol" data-i18n="teacher.type.symbol">기호 채우기</option>
+          <option value="name" data-i18n="teacher.type.name">이름 채우기</option>
+          <option value="number" data-i18n="teacher.type.number">원자번호 채우기</option>
+          <option value="all" data-i18n="teacher.type.all">모두 채우기</option>
+          <option value="custom" data-i18n="teacher.type.custom">직접 선택</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="hide-symbol" /> <span data-i18n="teacher.hideSymbol">기호 숨기기</span></label>
+      <label><input type="checkbox" id="hide-name" /> <span data-i18n="teacher.hideName">이름 숨기기</span></label>
+      <label><input type="checkbox" id="hide-number" /> <span data-i18n="teacher.hideNumber">원자번호 숨기기</span></label>
+      <label><input type="checkbox" id="worksheet-hints" /> <span data-i18n="teacher.hints">분류 색 힌트</span></label>
+      <label><input type="checkbox" id="answer-key-page" checked /> <span data-i18n="teacher.keyPage">정답지를 새 페이지에</span></label>
+      <label><input type="checkbox" id="include-answer-key" checked /> <span data-i18n="teacher.includeKey">정답지 포함</span></label>
     </fieldset>
     <div id="teacher-preview" class="teacher-preview"></div>
     <div class="dialog-actions dialog-actions--split">
-      <button id="teacher-print" class="btn btn-pulse" type="button">인쇄하기</button>
-      <button id="teacher-close" class="btn" type="button">닫기</button>
+      <button id="teacher-print" class="btn btn-pulse" type="button" data-i18n="teacher.print">인쇄하기</button>
+      <button id="teacher-close" class="btn" type="button" data-i18n="common.close">닫기</button>
     </div>
   </dialog>
 

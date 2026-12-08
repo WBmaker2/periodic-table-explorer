@@ -60,6 +60,20 @@ test('서비스 워커가 앱의 모든 자산을 미리 캐시한다', () => {
   }
 });
 
+test('서비스 워커가 업데이트 메시지를 처리하고 배너가 있다', () => {
+  const sw = read('service-worker.js');
+  assert.match(sw, /SKIP_WAITING/);
+  assert.match(sw, /self\.skipWaiting\(\)/);
+  assert.doesNotMatch(sw, /\.then\(\(\) => self\.skipWaiting\(\)\)/);
+
+  const html = read('index.html');
+  assert.match(html, /id="update-banner"/);
+  assert.match(html, /id="update-apply"/);
+  assert.match(html, /id="update-dismiss"/);
+
+  assert.match(read('js/app.js'), /registration\.waiting\.postMessage/);
+});
+
 test('index.html이 매니페스트를 연결하고 app.js가 서비스 워커를 등록한다', () => {
   const html = read('index.html');
   assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);

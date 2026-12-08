@@ -1,6 +1,15 @@
 // detail.js: 원소 상세 패널과 Bohr 모델 SVG.
 
-import { CATEGORIES, STATE_LABELS } from '../data/elements.js';
+import {
+  categoryLabel,
+  discoveredLabel,
+  elementName,
+  elementSummary,
+  elementUses,
+  getLanguage,
+  stateLabelWithPrediction,
+  t
+} from './i18n.js';
 
 const SUPERSCRIPTS = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
@@ -23,7 +32,7 @@ function escapeXml(value) {
 
 /**
  * Bohr 모델을 SVG 문자열로 만든다.
- * @param {{ atomicNumber: number, nameKo: string, shells: number[] }} element
+ * @param {{ atomicNumber: number, nameKo: string, name: string, shells: number[] }} element
  * @param {{ animate?: boolean }} options
  * @returns {string}
  */
@@ -31,8 +40,8 @@ export function createBohrSvg(element, { animate = true } = {}) {
   const center = 120;
   const parts = [];
 
-  const shellDescriptions = element.shells.map((count, index) => `${SHELL_NAMES[index]}껍질 ${count}개`);
-  const title = `${element.nameKo}의 전자 배치: ${shellDescriptions.join(', ')}`;
+  const shellDescriptions = element.shells.map((count, index) => t('detail.shellPart', { shell: SHELL_NAMES[index], count }));
+  const title = t('detail.bohrTitle', { name: elementName(element), shells: shellDescriptions.join(', ') });
 
   parts.push(
     `<svg class="bohr" viewBox="0 0 240 240" role="img" aria-labelledby="bohr-title-${element.atomicNumber}" focusable="false">`,
@@ -77,20 +86,22 @@ function make(tag, className, text) {
 
 function placeLabel(element) {
   if (element.category === 'lanthanide' || element.category === 'actinide') {
-    return `${CATEGORIES[element.category].label} · ${element.period}주기`;
+    return t('detail.seriesPeriod', { series: categoryLabel(element.category), period: element.period });
   }
-  return `${element.group}족 · ${element.period}주기 · ${element.block}구역`;
+  return t('detail.groupPeriod', { group: element.group, period: element.period, block: element.block });
+}
+
+function shellText(element) {
+  return element.shells.map((count, index) => t('detail.shellShort', { shell: SHELL_NAMES[index], count })).join(' · ');
 }
 
 /**
  * 상세 패널/시트 내용을 렌더링한다. 데스크톱 패널과 모바일 시트가 같은 함수를 쓴다.
  * @param {object} element
  * @param {HTMLElement} container
- * @param {{ animate?: boolean, favorite?: boolean, compare?: boolean }} options
+ * @param {{ animate?: boolean, favorite?: boolean, compare?: boolean, stats?: { correct: number, wrong: number } | null }} options
  */
-export function renderDetail(element, container, { animate = true, favorite = false, compare = false } = {}) {
-  const category = CATEGORIES[element.category];
-
+export function renderDetail(element, container, { animate = true, favorite = false, compare = false, stats = null } = {}) {
   const root = make('div', 'detail');
 
   // 상단: 기호·이름·닫기
@@ -99,24 +110,26 @@ export function renderDetail(element, container, { animate = true, favorite = fa
   identity.append(make('span', 'detail__symbol', element.symbol));
 
   const nameBox = make('div');
-  const name = make('h2', 'detail__name', element.nameKo);
-  name.append(make('span', 'detail__name-en', element.name));
+  const name = make('h2', 'detail__name', elementName(element));
+  name.append(make('span', 'detail__name-en', getLanguage() === 'ko' ? element.name : element.nameKo));
   nameBox.append(name);
-  nameBox.append(make('p', 'detail__meta', `${element.atomicNumber}번 · 질량 ${element.mass}${element.massIsApprox ? '*' : ''}`));
+  nameBox.append(make('p', 'detail__meta', t('detail.meta', {
+    z: element.atomicNumber,
+    mass: `${element.mass}${element.massIsApprox ? '*' : ''}`
+  })));
   identity.append(nameBox);
 
-  const closeButton = make('button', 'btn btn--quiet detail__close', '닫기');
+  const closeButton = make('button', 'btn btn--quiet detail__close', t('detail.close'));
   closeButton.type = 'button';
   closeButton.dataset.action = 'close-detail';
-  closeButton.setAttribute('aria-label', '상세 닫기');
 
   top.append(identity, closeButton);
 
   // 배지
   const badges = make('div', 'detail__badges');
-  const categoryBadge = make('span', 'badge', category.label);
+  const categoryBadge = make('span', 'badge', categoryLabel(element.category));
   categoryBadge.style.setProperty('--badge-color', `var(--cat-${element.category})`);
-  const stateBadge = make('span', 'badge badge--plain', `${STATE_LABELS[element.stateAtRoom]}${element.statePredicted ? ' (예측)' : ''}`);
+  const stateBadge = make('span', 'badge badge--plain', stateLabelWithPrediction(element));
   const placeBadge = make('span', 'badge badge--plain', placeLabel(element));
   badges.append(categoryBadge, stateBadge, placeBadge);
 
@@ -126,57 +139,61 @@ export function renderDetail(element, container, { animate = true, favorite = fa
   const bohrBox = make('div', 'detail__bohr');
   const bohr = make('div', 'detail__bohr-svg');
   bohr.innerHTML = createBohrSvg(element, { animate });
-  const shellText = element.shells.map((count, index) => `${SHELL_NAMES[index]} ${count}`).join(' · ');
-  bohrBox.append(bohr, make('p', 'detail__shells', shellText));
+  bohrBox.append(bohr, make('p', 'detail__shells', shellText(element)));
 
   const facts = make('div', 'detail__facts');
   const configLine = make('p', 'detail__fact');
-  configLine.append(make('strong', null, '전자 배치 '), make('span', 'mono', formatElectronConfig(element.electronConfig)));
+  configLine.append(make('strong', null, `${t('detail.config')} `), make('span', 'mono', formatElectronConfig(element.electronConfig)));
   facts.append(configLine);
-  facts.append(make('p', 'detail__summary', element.summaryKo));
+  facts.append(make('p', 'detail__summary', elementSummary(element)));
 
   const discoveredLine = make('p', 'detail__fact');
-  discoveredLine.append(make('strong', null, '발견 '), document.createTextNode(element.discoveredBy));
+  discoveredLine.append(make('strong', null, `${t('detail.discovered')} `), document.createTextNode(discoveredLabel(element.discoveredBy)));
   facts.append(discoveredLine);
 
+  if (stats && (stats.correct > 0 || stats.wrong > 0)) {
+    const statsLine = make('p', 'detail__fact');
+    statsLine.append(make('strong', null, `${t('detail.quizRecord')} `), document.createTextNode(t('detail.quizStats', stats)));
+    facts.append(statsLine);
+  }
+
   const uses = make('ul', 'chips');
-  uses.setAttribute('aria-label', '주요 용도');
-  for (const use of element.usesKo) {
-    const chip = make('li', 'chip', use);
-    uses.append(chip);
+  uses.setAttribute('aria-label', t('detail.uses'));
+  for (const use of elementUses(element)) {
+    uses.append(make('li', 'chip', use));
   }
   facts.append(uses);
 
   const actions = make('div', 'detail__actions');
 
-  const favoriteButton = make('button', 'btn btn--quiet', favorite ? '★ 즐겨찾기' : '☆ 즐겨찾기');
+  const favoriteButton = make('button', 'btn btn--quiet', `${favorite ? '★' : '☆'} ${t('detail.favorite')}`);
   favoriteButton.type = 'button';
   favoriteButton.dataset.action = 'toggle-favorite';
   favoriteButton.setAttribute('aria-pressed', String(favorite));
 
-  const compareButton = make('button', 'btn btn--quiet', compare ? '비교에서 빼기' : '비교에 추가');
+  const compareButton = make('button', 'btn btn--quiet', t(compare ? 'compare.remove' : 'compare.add'));
   compareButton.type = 'button';
   compareButton.dataset.action = 'toggle-compare';
   compareButton.setAttribute('aria-pressed', String(compare));
 
-  const copyButton = make('button', 'btn btn--quiet', '링크 복사');
+  const copyButton = make('button', 'btn btn--quiet', t('detail.copyLink'));
   copyButton.type = 'button';
   copyButton.dataset.action = 'copy-link';
 
   actions.append(favoriteButton, compareButton, copyButton);
   facts.append(actions);
 
-  const toggle = make('button', 'btn btn--quiet detail__toggle', '전자 껍질 회전');
+  const toggle = make('button', 'btn btn--quiet detail__toggle', t('detail.spin'));
   toggle.type = 'button';
   toggle.dataset.action = 'toggle-animation';
   toggle.setAttribute('aria-pressed', String(animate));
   facts.append(toggle);
 
   if (element.massIsApprox) {
-    facts.append(make('p', 'detail__note', '* 표시된 질량은 대표 동위원소의 질량수입니다.'));
+    facts.append(make('p', 'detail__note', t('detail.massNote')));
   }
   if (element.statePredicted) {
-    facts.append(make('p', 'detail__note', '상온 상태는 예측값입니다.'));
+    facts.append(make('p', 'detail__note', t('detail.predictedNote')));
   }
 
   body.append(bohrBox, facts);
@@ -187,26 +204,25 @@ export function renderDetail(element, container, { animate = true, favorite = fa
 /** 두 원소를 나란히 비교할 속성 행을 만든다. */
 export function comparisonRows(a, b) {
   const mass = (element) => `${element.mass}${element.massIsApprox ? '*' : ''}`;
-  const state = (element) => `${STATE_LABELS[element.stateAtRoom]}${element.statePredicted ? ' (예측)' : ''}`;
-  const shells = (element) => element.shells.map((count, index) => `${SHELL_NAMES[index]} ${count}`).join(' · ');
+  const shells = (element) => element.shells.map((count, index) => t('detail.shellShort', { shell: SHELL_NAMES[index], count })).join(' · ');
 
   const rows = [
-    ['원자번호', a.atomicNumber, b.atomicNumber],
-    ['기호', a.symbol, b.symbol],
-    ['한국어 이름', a.nameKo, b.nameKo],
-    ['영문 이름', a.name, b.name],
-    ['질량', mass(a), mass(b)],
-    ['분류', CATEGORIES[a.category].label, CATEGORIES[b.category].label],
-    ['족·주기', placeLabel(a), placeLabel(b)],
-    ['상온 상태', state(a), state(b)],
-    ['전자 껍질', shells(a), shells(b)],
-    ['전자 배치', formatElectronConfig(a.electronConfig), formatElectronConfig(b.electronConfig)],
-    ['발견', a.discoveredBy, b.discoveredBy],
-    ['주요 용도', a.usesKo.join(', '), b.usesKo.join(', ')],
-    ['한 줄 설명', a.summaryKo, b.summaryKo]
+    ['row.atomicNumber', a.atomicNumber, b.atomicNumber],
+    ['row.symbol', a.symbol, b.symbol],
+    ['row.nameKo', a.nameKo, b.nameKo],
+    ['row.name', a.name, b.name],
+    ['row.mass', mass(a), mass(b)],
+    ['row.category', categoryLabel(a.category), categoryLabel(b.category)],
+    ['row.place', placeLabel(a), placeLabel(b)],
+    ['row.state', stateLabelWithPrediction(a), stateLabelWithPrediction(b)],
+    ['row.shells', shells(a), shells(b)],
+    ['row.config', formatElectronConfig(a.electronConfig), formatElectronConfig(b.electronConfig)],
+    ['row.discovered', discoveredLabel(a.discoveredBy), discoveredLabel(b.discoveredBy)],
+    ['row.uses', elementUses(a).join(', '), elementUses(b).join(', ')],
+    ['row.summary', elementSummary(a), elementSummary(b)]
   ];
 
-  return rows.map(([label, left, right]) => ({ label, a: String(left), b: String(right) }));
+  return rows.map(([labelKey, left, right]) => ({ label: t(labelKey), a: String(left), b: String(right) }));
 }
 
 /** 비교 대화상자 내용을 렌더링한다. */
@@ -217,7 +233,7 @@ export function renderComparison(a, b, container) {
   for (const element of [a, b]) {
     const box = make('div', 'compare__element');
     box.append(make('span', 'compare__symbol', element.symbol));
-    box.append(make('p', 'compare__name', `${element.nameKo} (${element.name})`));
+    box.append(make('p', 'compare__name', elementName(element)));
     const bohr = make('div', 'compare__bohr');
     bohr.innerHTML = createBohrSvg(element, { animate: false });
     box.append(bohr);
@@ -229,12 +245,12 @@ export function renderComparison(a, b, container) {
 
   const caption = document.createElement('caption');
   caption.className = 'sr-only';
-  caption.textContent = `${a.nameKo}와 ${b.nameKo} 속성 비교`;
+  caption.textContent = t('compare.caption', { a: elementName(a), b: elementName(b) });
   table.append(caption);
 
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
-  for (const [text, scope] of [['속성', 'col'], [a.symbol, 'col'], [b.symbol, 'col']]) {
+  for (const [text, scope] of [[t('compare.property'), 'col'], [a.symbol, 'col'], [b.symbol, 'col']]) {
     const th = make('th', null, text);
     th.scope = scope;
     headRow.append(th);

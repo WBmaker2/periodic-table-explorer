@@ -27,14 +27,20 @@ test('저장 키는 periodic-table:v1 하나다', () => {
 test('저장·불러오기 라운드트립', () => {
   const storage = fakeStorage();
   const first = createStore(storage);
-  first.update({ explored: [26, 6], quiz: { highScore: 120, plays: 2 }, settings: { view: 'cards', theme: 'dark' } });
+  first.update({
+    explored: [26, 6],
+    quiz: { highScore: 120, plays: 2 },
+    stats: { 26: { correct: 3, wrong: 1 } },
+    settings: { view: 'cards', theme: 'dark' }
+  });
 
   const second = createStore(storage);
   assert.deepEqual(second.getState(), {
     favorites: [],
     explored: [6, 26],
     quiz: { highScore: 120, plays: 2 },
-    settings: { animation: true, view: 'cards', category: 'all', theme: 'dark' }
+    stats: { 26: { correct: 3, wrong: 1 } },
+    settings: { animation: true, view: 'cards', category: 'all', theme: 'dark', language: 'ko' }
   });
 });
 
@@ -65,7 +71,24 @@ test('update는 quiz·settings를 얕게 병합한다', () => {
   store.update({ quiz: { highScore: 50 } });
   store.update({ settings: { animation: false } });
   assert.deepEqual(store.getState().quiz, { highScore: 50, plays: 0 });
-  assert.deepEqual(store.getState().settings, { animation: false, view: 'table', category: 'all', theme: 'system' });
+  assert.deepEqual(store.getState().settings, { animation: false, view: 'table', category: 'all', theme: 'system', language: 'ko' });
+});
+
+test('원소별 퀴즈 통계를 정규화한다', () => {
+  const parsed = sanitizeState({
+    stats: {
+      26: { correct: 3, wrong: 1 },
+      0: { correct: 1 },
+      119: { wrong: 1 },
+      8: { correct: -1, wrong: 2 },
+      47: { correct: 'x' }
+    }
+  });
+
+  assert.deepEqual(parsed.stats, {
+    26: { correct: 3, wrong: 1 },
+    8: { correct: 0, wrong: 2 }
+  });
 });
 
 test('테마는 system·light·dark만 허용하고 나머지는 system으로 복구한다', () => {
@@ -76,6 +99,16 @@ test('테마는 system·light·dark만 허용하고 나머지는 system으로 �
 
   const invalid = createStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify({ settings: { theme: 'neon' } }) }));
   assert.equal(invalid.getState().settings.theme, 'system');
+});
+
+test('언어는 ko·en만 허용하고 나머지는 ko으로 복구한다', () => {
+  for (const language of ['ko', 'en']) {
+    const store = createStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify({ settings: { language } }) }));
+    assert.equal(store.getState().settings.language, language);
+  }
+
+  const invalid = createStore(fakeStorage({ [STORAGE_KEY]: JSON.stringify({ settings: { language: 'fr' } }) }));
+  assert.equal(invalid.getState().settings.language, 'ko');
 });
 
 test('저장이 실패해도 메모리 상태로 계속 동작한다', () => {

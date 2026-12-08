@@ -4,12 +4,12 @@ import { ELEMENTS } from '../data/elements.js';
 import { DISCOVERY_YEARS } from '../data/timeline.js';
 
 export const ERAS = [
-  { id: 'ancient', label: '고대', test: (year) => year == null },
-  { id: '17c', label: '1600년대', test: (year) => year != null && year < 1700 },
-  { id: '18c', label: '1700년대', test: (year) => year != null && year >= 1700 && year < 1800 },
-  { id: '19c', label: '1800년대', test: (year) => year != null && year >= 1800 && year < 1900 },
-  { id: '20c', label: '1900년대', test: (year) => year != null && year >= 1900 && year < 2000 },
-  { id: '21c', label: '2000년대 이후', test: (year) => year != null && year >= 2000 }
+  { id: 'ancient', labelKey: 'timeline.era.ancient', test: (year) => year == null },
+  { id: '17c', labelKey: 'timeline.era.17c', test: (year) => year != null && year < 1700 },
+  { id: '18c', labelKey: 'timeline.era.18c', test: (year) => year != null && year >= 1700 && year < 1800 },
+  { id: '19c', labelKey: 'timeline.era.19c', test: (year) => year != null && year >= 1800 && year < 1900 },
+  { id: '20c', labelKey: 'timeline.era.20c', test: (year) => year != null && year >= 1900 && year < 2000 },
+  { id: '21c', labelKey: 'timeline.era.21c', test: (year) => year != null && year >= 2000 }
 ];
 
 export function eraOf(year) {
@@ -23,6 +23,7 @@ export function getDiscoveryEntries() {
       z: element.atomicNumber,
       symbol: element.symbol,
       nameKo: element.nameKo,
+      name: element.name,
       year: DISCOVERY_YEARS[element.symbol] ?? null
     }))
     .sort((a, b) => {
@@ -36,6 +37,6 @@ export function getDiscoveryEntries() {
 /** 정렬된 항목을 시대별로 묶는다. 빈 시대는 넣지 않는다. */
 export function groupByEra(entries) {
   return ERAS
-    .map((era) => ({ id: era.id, label: era.label, entries: entries.filter((entry) => eraOf(entry.year) === era.id) }))
+    .map((era) => ({ id: era.id, labelKey: era.labelKey, entries: entries.filter((entry) => eraOf(entry.year) === era.id) }))
     .filter((group) => group.entries.length > 0);
 }
