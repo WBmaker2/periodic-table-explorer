@@ -1246,10 +1246,6 @@ dialog::backdrop {
   overflow-x: auto;
 }
 
-.quiz-table .periodic-table {
-  min-width: 640px;
-}
-
 .element-cell.is-correct {
   outline: 3px solid var(--color-cell-correct);
   outline-offset: -3px;

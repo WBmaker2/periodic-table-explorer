@@ -57,7 +57,8 @@ export const UPDATES = [
       '학습지에 문제 유형, 색 힌트, 정답지 페이지 옵션을 추가했습니다.',
       '새 버전이 준비되면 업데이트 안내가 표시됩니다.',
       '한국어/영어 언어 전환을 추가했습니다.',
-      '기본 언어를 한국어로 명시하고 테스트를 추가했습니다.'
+      '기본 언어를 한국어로 명시하고 테스트를 추가했습니다.',
+      '퀴즈 원소 찾기에서 원소 칸이 너무 크게 보이던 문제를 고쳤습니다.'
     ],
     itemsEn: [
       'Added quiz ranges, per-element records, and retry for missed elements.',
@@ -65,7 +66,8 @@ export const UPDATES = [
       'Added worksheet question types, color hints, and answer-key page options.',
       'Shows an update notice when a new version is ready.',
       'Added Korean/English language switching.',
-      'Made Korean the explicit default language and added a test.'
+      'Made Korean the explicit default language and added a test.',
+      'Fixed oversized element cells in the find-the-element quiz.'
     ]
   }
 ];

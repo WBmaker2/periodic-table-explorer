@@ -155,6 +155,8 @@ export function mountTable(container, { onSelect, onSeriesSelect, tooltip = null
   const ac = new AbortController();
   const { signal } = ac;
 
+  // 호출자가 클래스를 미리 넣지 않아도 18열 그리드가 되도록 보장한다.
+  container.classList.add('periodic-table');
   container.setAttribute('role', 'grid');
   container.replaceChildren();
 
