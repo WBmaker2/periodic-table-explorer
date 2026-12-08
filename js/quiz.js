@@ -68,9 +68,14 @@ function makeQuestion(target, mode, elements, rng) {
   const base = { mode, z: target.atomicNumber };
 
   if (mode === 'find-element') {
+    // 이름으로 묻는 문제가 기본. 번호 문제는 쉽게 시작할 때 쓰는 보조 유형으로 남긴다.
+    const byName = rng() < 0.7;
     return {
       ...base,
-      prompt: t('quiz.prompt.findElement', { z: target.atomicNumber }),
+      promptType: byName ? 'name' : 'number',
+      prompt: byName
+        ? t('quiz.prompt.findElementByName', { name: elementName(target) })
+        : t('quiz.prompt.findElement', { z: target.atomicNumber }),
       answerType: 'z'
     };
   }

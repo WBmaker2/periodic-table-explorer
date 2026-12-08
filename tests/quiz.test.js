@@ -47,13 +47,28 @@ test('오답 선택지는 같은 분류 2개, 다른 분류 1개다', () => {
   }
 });
 
-test('원소 찾기 문제는 선택지 없이 원자번호를 묻는다', () => {
+test('원소 찾기 문제는 선택지 없이 이름 또는 원자번호로 묻는다', () => {
   const s = session('find-element');
   for (const question of s.questions) {
     assert.equal(question.mode, 'find-element');
     assert.equal(question.options, undefined);
-    assert.match(question.prompt, new RegExp(`${question.z}번`));
+
+    const element = ELEMENT_BY_NUMBER.get(question.z);
+    if (question.promptType === 'name') {
+      assert.ok(question.prompt.includes(element.nameKo), question.prompt);
+    } else {
+      assert.equal(question.promptType, 'number');
+      assert.match(question.prompt, new RegExp(`${question.z}번`));
+    }
   }
+});
+
+test('원소 찾기는 이름 문제가 다수이고 번호 문제도 섞인다', () => {
+  const types = new Set();
+  for (let seed = 1; seed <= 20; seed += 1) {
+    for (const question of session('find-element', seed).questions) types.add(question.promptType);
+  }
+  assert.deepEqual([...types].sort(), ['name', 'number']);
 });
 
 test('정답 채점: 콤보와 점수 보너스', () => {

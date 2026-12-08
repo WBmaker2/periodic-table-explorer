@@ -58,7 +58,8 @@ export const UPDATES = [
       '새 버전이 준비되면 업데이트 안내가 표시됩니다.',
       '한국어/영어 언어 전환을 추가했습니다.',
       '기본 언어를 한국어로 명시하고 테스트를 추가했습니다.',
-      '퀴즈 원소 찾기에서 원소 칸이 너무 크게 보이던 문제를 고쳤습니다.'
+      '퀴즈 원소 찾기에서 원소 칸이 너무 크게 보이던 문제를 고쳤습니다.',
+      '원소 찾기 문제를 원자번호 대신 원소 이름으로 묻도록 바꿨습니다.'
     ],
     itemsEn: [
       'Added quiz ranges, per-element records, and retry for missed elements.',
@@ -67,7 +68,8 @@ export const UPDATES = [
       'Shows an update notice when a new version is ready.',
       'Added Korean/English language switching.',
       'Made Korean the explicit default language and added a test.',
-      'Fixed oversized element cells in the find-the-element quiz.'
+      'Fixed oversized element cells in the find-the-element quiz.',
+      'The find-the-element quiz now mostly asks by element name instead of atomic number.'
     ]
   }
 ];
