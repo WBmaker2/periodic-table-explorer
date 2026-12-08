@@ -1,6 +1,9 @@
 // i18n.js: UI 문구 카탈로그. {변수}는 js/i18n.js의 t()에서 치환한다.
 // 원소 이름·요약·용도는 data/elements.js, 반응은 data/reactions.js, 업데이트는 data/updates.js에 있다.
 
+// 기본 언어는 한국어. 저장소·번역 모듈이 모두 이 값을 사용한다.
+export const DEFAULT_LANGUAGE = 'ko';
+
 export const LANGUAGES = {
   ko: { label: '한국어' },
   en: { label: 'English' }

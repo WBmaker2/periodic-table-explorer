@@ -1,15 +1,15 @@
 // i18n.js: 한국어/영어 문구 조회와 언어별 데이터 선택.
 
-import { MESSAGES } from '../data/i18n.js';
+import { DEFAULT_LANGUAGE, MESSAGES } from '../data/i18n.js';
 
-let language = 'ko';
+let language = DEFAULT_LANGUAGE;
 
 export function supportedLanguages() {
   return Object.keys(MESSAGES);
 }
 
 export function setLanguage(lang) {
-  language = MESSAGES[lang] ? lang : 'ko';
+  language = MESSAGES[lang] ? lang : DEFAULT_LANGUAGE;
   if (typeof document !== 'undefined') document.documentElement.lang = language;
   return language;
 }

@@ -56,14 +56,16 @@ export const UPDATES = [
       '전기 음성도·껍질 수·원자량을 색으로 보는 경향 히트맵을 추가했습니다.',
       '학습지에 문제 유형, 색 힌트, 정답지 페이지 옵션을 추가했습니다.',
       '새 버전이 준비되면 업데이트 안내가 표시됩니다.',
-      '한국어/영어 언어 전환을 추가했습니다.'
+      '한국어/영어 언어 전환을 추가했습니다.',
+      '기본 언어를 한국어로 명시하고 테스트를 추가했습니다.'
     ],
     itemsEn: [
       'Added quiz ranges, per-element records, and retry for missed elements.',
       'Added a periodic-trend heatmap for electronegativity, shells, and mass.',
       'Added worksheet question types, color hints, and answer-key page options.',
       'Shows an update notice when a new version is ready.',
-      'Added Korean/English language switching.'
+      'Added Korean/English language switching.',
+      'Made Korean the explicit default language and added a test.'
     ]
   }
 ];

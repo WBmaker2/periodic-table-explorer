@@ -1,5 +1,7 @@
 // storage.js: localStorage 기반 저장소와 메모리 폴백.
 
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../data/i18n.js';
+
 export const STORAGE_KEY = 'periodic-table:v1';
 
 export const DEFAULT_STATE = {
@@ -7,12 +9,11 @@ export const DEFAULT_STATE = {
   explored: [],
   quiz: { highScore: 0, plays: 0 },
   stats: {},
-  settings: { animation: true, view: 'table', category: 'all', theme: 'system', language: 'ko' }
+  settings: { animation: true, view: 'table', category: 'all', theme: 'system', language: DEFAULT_LANGUAGE }
 };
 
 const VIEWS = new Set(['table', 'cards']);
 const THEMES = new Set(['system', 'light', 'dark']);
-const LANGUAGES = new Set(['ko', 'en']);
 
 function defaultState() {
   return {
@@ -72,7 +73,7 @@ export function sanitizeState(raw) {
       view: VIEWS.has(settings.view) ? settings.view : base.settings.view,
       category: typeof settings.category === 'string' && settings.category ? settings.category : base.settings.category,
       theme: THEMES.has(settings.theme) ? settings.theme : base.settings.theme,
-      language: LANGUAGES.has(settings.language) ? settings.language : base.settings.language
+      language: Object.hasOwn(LANGUAGES, settings.language) ? settings.language : base.settings.language
     }
   };
 }

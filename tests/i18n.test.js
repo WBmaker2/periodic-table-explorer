@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CATEGORY_ORDER, ELEMENTS, STATE_LABELS } from '../data/elements.js';
-import { LANGUAGES, MESSAGES } from '../data/i18n.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, MESSAGES } from '../data/i18n.js';
 import { UPDATES } from '../data/updates.js';
 import {
   categoryLabel,
@@ -20,6 +20,8 @@ import { ERAS } from '../js/timeline.js';
 const root = new URL('../', import.meta.url);
 
 test('두 언어의 키 집합이 같고 빈 값이 없다', () => {
+  assert.equal(DEFAULT_LANGUAGE, 'ko');
+  assert.ok(Object.hasOwn(LANGUAGES, DEFAULT_LANGUAGE));
   assert.deepEqual(Object.keys(MESSAGES.ko).sort(), Object.keys(MESSAGES.en).sort());
   assert.deepEqual(Object.keys(LANGUAGES).sort(), ['en', 'ko']);
 

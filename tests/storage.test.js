@@ -17,6 +17,12 @@ test('저장값이 없으면 기본 상태로 시작한다', () => {
   assert.deepEqual(store.getState(), DEFAULT_STATE);
 });
 
+test('기본 언어는 한국어다', () => {
+  const store = createStore(fakeStorage());
+  assert.equal(store.getState().settings.language, 'ko');
+  assert.equal(DEFAULT_STATE.settings.language, 'ko');
+});
+
 test('저장 키는 periodic-table:v1 하나다', () => {
   const storage = fakeStorage();
   const store = createStore(storage);
